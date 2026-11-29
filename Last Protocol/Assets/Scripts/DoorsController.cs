@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class AutoDoor : MonoBehaviour
+public class DoorsControllers : MonoBehaviour
 {
     [Header("Doors")]
     [SerializeField] private Transform leftPanel;
@@ -17,6 +17,7 @@ public class AutoDoor : MonoBehaviour
 
     private Vector3 leftClosedPos;
     private Vector3 rightClosedPos;
+
     private Vector3 leftOpenPos;
     private Vector3 rightOpenPos;
 
@@ -28,15 +29,24 @@ public class AutoDoor : MonoBehaviour
         leftClosedPos = leftPanel.localPosition;
         rightClosedPos = rightPanel.localPosition;
 
-        leftOpenPos = leftClosedPos - Vector3.left * slideDistance;
-        rightOpenPos = rightClosedPos - Vector3.right * slideDistance;
+        Vector3 direction = transform.right;
+
+        Vector3 localDirection = transform.parent != null ? transform.parent.InverseTransformDirection(direction) : direction;
+
+        leftOpenPos = leftClosedPos + localDirection * slideDistance;
+        rightOpenPos = rightClosedPos - localDirection * slideDistance;
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag(playerTag)) return;
 
-        if (closeRoutine != null) StopCoroutine(closeRoutine);
+        if (closeRoutine != null)
+        {
+            StopCoroutine(closeRoutine);
+            closeRoutine = null;
+        }
+
         Open();
     }
 
@@ -46,23 +56,31 @@ public class AutoDoor : MonoBehaviour
 
         if (autoCloseDelay > 0f)
             closeRoutine = StartCoroutine(CloseAfterDelay());
+        else
+            Close();
     }
 
     private IEnumerator CloseAfterDelay()
     {
         yield return new WaitForSeconds(autoCloseDelay);
+
+        closeRoutine = null;
         Close();
     }
 
     public void Open()
     {
-        if (currentRoutine != null) StopCoroutine(currentRoutine);
+        if (currentRoutine != null)
+            StopCoroutine(currentRoutine);
+
         currentRoutine = StartCoroutine(MovePanels(leftOpenPos, rightOpenPos));
     }
 
     public void Close()
     {
-        if (currentRoutine != null) StopCoroutine(currentRoutine);
+        if (currentRoutine != null)
+            StopCoroutine(currentRoutine);
+
         currentRoutine = StartCoroutine(MovePanels(leftClosedPos, rightClosedPos));
     }
 
@@ -72,10 +90,13 @@ public class AutoDoor : MonoBehaviour
         {
             leftPanel.localPosition = Vector3.MoveTowards(leftPanel.localPosition, targetLeft, speed * Time.deltaTime);
             rightPanel.localPosition = Vector3.MoveTowards(rightPanel.localPosition, targetRight, speed * Time.deltaTime);
+
             yield return null;
         }
 
         leftPanel.localPosition = targetLeft;
         rightPanel.localPosition = targetRight;
+
+        currentRoutine = null;
     }
 }
