@@ -7,6 +7,11 @@ public class DoorsControllers : MonoBehaviour
     [SerializeField] private Transform leftPanel;
     [SerializeField] private Transform rightPanel;
 
+    [Header("Settings")]
+    [SerializeField] private AudioClip openDoorSound;
+    [SerializeField] private AudioClip closeDoorSound;
+    [SerializeField] private WirePuzzle WirePuzzle;
+
     [Header("Movement Settings")]
     [SerializeField] private float slideDistance = 1.5f;
     [SerializeField] private float speed = 3f;
@@ -14,7 +19,7 @@ public class DoorsControllers : MonoBehaviour
 
     [Header("Trigger")]
     [SerializeField] private string playerTag = "Player";
-    [SerializeField] private WirePuzzle WirePuzzle;
+    
     private Vector3 leftClosedPos;
     private Vector3 rightClosedPos;
 
@@ -24,11 +29,14 @@ public class DoorsControllers : MonoBehaviour
     private Coroutine currentRoutine;
     private Coroutine closeRoutine;
 
+    private AudioSource doorSoundSource;
+
     private void Start()
     {
-        if (WirePuzzle == null) return; 
         leftClosedPos = leftPanel.localPosition;
         rightClosedPos = rightPanel.localPosition;
+
+        doorSoundSource = GetComponent<AudioSource>();
 
         Vector3 direction = transform.right;
 
@@ -74,6 +82,10 @@ public class DoorsControllers : MonoBehaviour
         if (currentRoutine != null)
             StopCoroutine(currentRoutine);
 
+        doorSoundSource.clip = openDoorSound;
+        doorSoundSource.time = 0f;
+        doorSoundSource.Play();
+
         currentRoutine = StartCoroutine(MovePanels(leftOpenPos, rightOpenPos));
     }
 
@@ -81,6 +93,10 @@ public class DoorsControllers : MonoBehaviour
     {
         if (currentRoutine != null)
             StopCoroutine(currentRoutine);
+
+        doorSoundSource.clip = closeDoorSound;
+        doorSoundSource.time = 0f;
+        doorSoundSource.Play();
 
         currentRoutine = StartCoroutine(MovePanels(leftClosedPos, rightClosedPos));
     }
