@@ -14,7 +14,7 @@ public class DoorsControllers : MonoBehaviour
 
     [Header("Trigger")]
     [SerializeField] private string playerTag = "Player";
-
+    [SerializeField] private WirePuzzle WirePuzzle;
     private Vector3 leftClosedPos;
     private Vector3 rightClosedPos;
 
@@ -26,6 +26,7 @@ public class DoorsControllers : MonoBehaviour
 
     private void Start()
     {
+        if (WirePuzzle == null) return; 
         leftClosedPos = leftPanel.localPosition;
         rightClosedPos = rightPanel.localPosition;
 
@@ -82,6 +83,11 @@ public class DoorsControllers : MonoBehaviour
             StopCoroutine(currentRoutine);
 
         currentRoutine = StartCoroutine(MovePanels(leftClosedPos, rightClosedPos));
+    }
+    private void Update()
+    {
+        if (WirePuzzle != null && WirePuzzle.IsSolved) 
+            Open();
     }
 
     private IEnumerator MovePanels(Vector3 targetLeft, Vector3 targetRight)
