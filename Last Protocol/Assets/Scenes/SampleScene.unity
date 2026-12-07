@@ -336,6 +336,27 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!1 &46346457 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8863772507597500187, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &46346461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46346457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &46471705
 GameObject:
   m_ObjectHideFlags: 0
@@ -600,6 +621,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8632370764218356952, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!1 &152587426 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3840272111657957570, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &152587430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152587426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!4 &158895316 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3612457642642854400, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -2003,6 +2045,27 @@ MonoBehaviour:
   - {fileID: 642059579}
   - {fileID: 330585545}
   - {fileID: 260853402}
+--- !u!1 &506970969 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5050422055867433376, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &506970973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506970969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &515360422 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6543858550849701535, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -4696,6 +4759,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 3468755486377148355, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!1 &1257509088 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2096443813331737207, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1257509092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1257509088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &1273718287 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -4139999717627085057, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -5244,6 +5328,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 7912143002287817669, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!1 &1414902878 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3323731572880017306, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1414902882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1414902878}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &1415160468
 GameObject:
   m_ObjectHideFlags: 0
@@ -6388,6 +6493,33 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -5142805118392099451, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 184776833}
+    - targetCorrespondingSourceObject: {fileID: 5050422055867433376, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 506970973}
+    - targetCorrespondingSourceObject: {fileID: 4974984522306558807, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1959130820}
+    - targetCorrespondingSourceObject: {fileID: 8174907068477135312, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1888943775}
+    - targetCorrespondingSourceObject: {fileID: 3840272111657957570, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 152587430}
+    - targetCorrespondingSourceObject: {fileID: -3483231724154146205, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1669411622}
+    - targetCorrespondingSourceObject: {fileID: -8440101054990384519, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2027917596}
+    - targetCorrespondingSourceObject: {fileID: 3323731572880017306, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1414902882}
+    - targetCorrespondingSourceObject: {fileID: 2096443813331737207, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1257509092}
+    - targetCorrespondingSourceObject: {fileID: -8863772507597500187, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 46346461}
     - targetCorrespondingSourceObject: {fileID: 7466155880763926566, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1397145522}
@@ -6504,6 +6636,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 9077021588402057642, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!1 &1669411618 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -3483231724154146205, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1669411622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669411618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &1670760746 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -4922503785491241569, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -6880,6 +7033,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2414751425368093432, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!1 &1888943771 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8174907068477135312, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1888943775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888943771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &1912577202
 GameObject:
   m_ObjectHideFlags: 0
@@ -7037,6 +7211,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -1868156052169628451, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
   m_PrefabInstance: {fileID: 1592111046}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1959130816 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4974984522306558807, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1959130820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959130816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &1977173532 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2155210040611642556, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -7167,6 +7362,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -4720492413006486966, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
   m_PrefabInstance: {fileID: 1592111046}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2027917592 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8440101054990384519, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+  m_PrefabInstance: {fileID: 1592111046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2027917596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2027917592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44acdf502a3c3f44b8dc1852bccc76ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightController
+  alarmColor: {r: 1, g: 0, b: 0, a: 1}
+  minIntensity: 5
+  maxIntensity: 15
+  speed: 5
 --- !u!1 &2103708567 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -585183552131699657, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
