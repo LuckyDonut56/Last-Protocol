@@ -3,15 +3,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-// Put this on an object that is ALWAYS active (not on PanelCloseup itself,
-// because PanelCloseup is switched off when the panel is closed).
 public class PanelCloseupController : MonoBehaviour, IInteractable
 {
     [Header("What to show")]
-    [SerializeField] private GameObject panelRoot; // PanelCloseup
+    [SerializeField] private GameObject panelRoot; 
 
     [Header("Player scripts to switch off while the panel is open")]
-    [SerializeField] private Behaviour[] disableWhileOpen; // movement, mouse look, interaction
+    [SerializeField] private Behaviour[] disableWhileOpen; 
 
     private CursorLockMode previousLock;
     private bool previousVisible;
@@ -23,7 +21,13 @@ public class PanelCloseupController : MonoBehaviour, IInteractable
     {
         if (panelRoot != null) panelRoot.SetActive(false);
     }
-    // Call from the interaction with the wall panel (or from a button/UnityEvent).
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+            Close();
+    }
+
     public void Open()
     {
         if (isOpen) return;
@@ -53,7 +57,6 @@ public class PanelCloseupController : MonoBehaviour, IInteractable
         Cursor.visible = previousVisible;
     }
 
-    // Hook this to WirePuzzle.onSolved so the panel closes by itself.
     public void CloseDelayed(float seconds)
     {
         Invoke(nameof(Close), seconds);
@@ -61,16 +64,5 @@ public class PanelCloseupController : MonoBehaviour, IInteractable
     public void Interact()
     {
         Open();
-    }
-    private void Update()
-    {
-
-#if ENABLE_INPUT_SYSTEM
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            Close();
-#else
-        if (Input.GetKeyDown(KeyCode.Escape))
-            Close();
-#endif
     }
 }
