@@ -19,17 +19,17 @@ public class DoorsControllers : MonoBehaviour
 
     [Header("Trigger")]
     [SerializeField] private string playerTag = "Player";
-    
+
     private Vector3 leftClosedPos;
     private Vector3 rightClosedPos;
-
     private Vector3 leftOpenPos;
     private Vector3 rightOpenPos;
 
     private Coroutine currentRoutine;
     private Coroutine closeRoutine;
-
     private AudioSource doorSoundSource;
+
+    private bool isOpen = false;
 
     private void Start()
     {
@@ -39,7 +39,6 @@ public class DoorsControllers : MonoBehaviour
         doorSoundSource = GetComponent<AudioSource>();
 
         Vector3 direction = transform.right;
-
         Vector3 localDirection = transform.parent != null ? transform.parent.InverseTransformDirection(direction) : direction;
 
         leftOpenPos = leftClosedPos + localDirection * slideDistance;
@@ -72,37 +71,49 @@ public class DoorsControllers : MonoBehaviour
     private IEnumerator CloseAfterDelay()
     {
         yield return new WaitForSeconds(autoCloseDelay);
-
         closeRoutine = null;
         Close();
     }
 
     public void Open()
     {
+        if (isOpen) return;
+        isOpen = true;
+
         if (currentRoutine != null)
             StopCoroutine(currentRoutine);
 
-        doorSoundSource.clip = openDoorSound;
-        doorSoundSource.time = 0f;
-        doorSoundSource.Play();
+        if (doorSoundSource != null && openDoorSound != null)
+        {
+            doorSoundSource.clip = openDoorSound;
+            doorSoundSource.time = 0f;
+            doorSoundSource.Play();
+        }
 
         currentRoutine = StartCoroutine(MovePanels(leftOpenPos, rightOpenPos));
     }
 
     public void Close()
     {
+        if (!isOpen) return;
+        isOpen = false;
+
         if (currentRoutine != null)
             StopCoroutine(currentRoutine);
 
-        doorSoundSource.clip = closeDoorSound;
-        doorSoundSource.time = 0f;
-        doorSoundSource.Play();
+        if (doorSoundSource != null && closeDoorSound != null)
+        {
+            doorSoundSource.clip = closeDoorSound;
+            doorSoundSource.time = 0f;
+            doorSoundSource.Play();
+        }
 
         currentRoutine = StartCoroutine(MovePanels(leftClosedPos, rightClosedPos));
     }
+
     private void Update()
     {
-        if (WirePuzzle != null && WirePuzzle.IsSolved) 
+        if (WirePuzzle != null && WirePuzzle.IsSolved)
             Open();
     }
 
@@ -118,7 +129,6 @@ public class DoorsControllers : MonoBehaviour
 
         leftPanel.localPosition = targetLeft;
         rightPanel.localPosition = targetRight;
-
         currentRoutine = null;
     }
 }
