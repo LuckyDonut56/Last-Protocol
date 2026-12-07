@@ -3,7 +3,417 @@ guid: da6fd3fd64d5d894aa0d122d7c395fb1
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Books_material.001
+    second: {fileID: 2100000, guid: a5ee2bedff0d6514a8f5c5b903e2f3f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Captain_bed_material
+    second: {fileID: 2100000, guid: 85ac6542e923f3a4ebab48d1aff8c235, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Captain_chair_material
+    second: {fileID: 2100000, guid: 6ff5cd2a0d885df449ca35a34c955f41, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Captain_chair_material.001
+    second: {fileID: 2100000, guid: 4849990f4e2b35447bfc65869996f719, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Captain_room_material.001
+    second: {fileID: 2100000, guid: 74f9e8bc1e2da934d96d189eed6edf5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Captain_walls_material.001
+    second: {fileID: 2100000, guid: 8a51a6731aab99a4190037b09a3237fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chair_material
+    second: {fileID: 2100000, guid: c5e5f9f028c708f498ff3214abb08bc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chut_material.001
+    second: {fileID: 2100000, guid: 8b06b804cb3ed1e40bcede539bf98fbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Coffee_table_material
+    second: {fileID: 2100000, guid: 5a090c4cb2a719645bf37c9a4fd93a61, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Control_table_material
+    second: {fileID: 2100000, guid: 57862da85ab2b8a49a39ef82c22e3a35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cryo_005_material
+    second: {fileID: 2100000, guid: 7a0bc52dec0dc5944982172c87c86927, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cube_006_material
+    second: {fileID: 2100000, guid: 5f08aef1d851bf24f8b6ebaef90390e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Door_frame_003_material.001
+    second: {fileID: 2100000, guid: d364337ac533fef42af546a279fd30e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Door_frame_003_material.002
+    second: {fileID: 2100000, guid: 5d0df9aaf94687a41810638401085b96, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Elevator_float_material
+    second: {fileID: 2100000, guid: 169c367a0df9b494f8b44077072a4c6b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Elevator_material
+    second: {fileID: 2100000, guid: 1d823a843075f204d976b694ab722f76, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hall_material.002
+    second: {fileID: 2100000, guid: 37674d17f2e7ac641b7cd76bc7d7cd19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lamp_material.001
+    second: {fileID: 2100000, guid: fc5e1a093c17fc94095ddfe6ad544107, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lamp_material.002
+    second: {fileID: 2100000, guid: 744895bf21dcd2b4ea816c06d8c058b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Left_door_003_material.001
+    second: {fileID: 2100000, guid: 4a31bea38c743f9459a35b94ee6ce09c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Left_door_003_material.002
+    second: {fileID: 2100000, guid: 30ef20379df44b24695d54a17344b0f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Locker_material
+    second: {fileID: 2100000, guid: 419933a635fe83745be1e0d37789245a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Map_001_material.001
+    second: {fileID: 2100000, guid: df6fd0515040daf4a878a0a86a882377, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Map_material.001
+    second: {fileID: 2100000, guid: 5ddd3d84116221d4a845570a6516b39d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material
+    second: {fileID: 2100000, guid: 9853ece0f29334d41becd97b2854165f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material.001
+    second: {fileID: 2100000, guid: bb7f24e730f320b4aa6ff92b04978c64, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notepad_material.001
+    second: {fileID: 2100000, guid: 0e8acacb5c8443843972e45ab88756da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paper_001_material.001
+    second: {fileID: 2100000, guid: 9cda1f4fa956fcb438c0b8a8ea6c5d21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Right_door_003_material.001
+    second: {fileID: 2100000, guid: 3ae075c126c0657498441389a49aaab5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Right_door_003_material.002
+    second: {fileID: 2100000, guid: c817d27385fead4458fc6d96d7fd40a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Table_001_material
+    second: {fileID: 2100000, guid: 5b2516da40ec5f143821c789e44e7150, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Table_material
+    second: {fileID: 2100000, guid: 650c54aa1fb5ecc45b14bb2544dc0cae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tablet_material
+    second: {fileID: 2100000, guid: 54d9a8ecdf3555d4a978107ee44f17cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Terminal_(Broken)_material
+    second: {fileID: 2100000, guid: cd8ed0fb25648a14ab429d49aa50c54f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Terminal_material
+    second: {fileID: 2100000, guid: 080e22589d3d28a4e85d801a2b79dc3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tube_003_material.001
+    second: {fileID: 2100000, guid: 4a609d52b311e444b82e7cb9a50ce16a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tube_004_material.001
+    second: {fileID: 2100000, guid: ed21bec7111602c4d820fcc6303f0424, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tube_material.001
+    second: {fileID: 2100000, guid: b61e147c302981345947113ac642999d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_background
+    second: {fileID: 2100000, guid: 227a17b50ac2ffe43b32b925f47d680d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_door_background
+    second: {fileID: 2100000, guid: fc8d9f44af26cd34f9d860c9d77bcff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_door_material
+    second: {fileID: 2100000, guid: 3f2095b4407580248a137402004ce7c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_material
+    second: {fileID: 2100000, guid: 0db436041b9cf124cbe61ad1d387d448, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: photo
+    second: {fileID: 2100000, guid: eadd000b8203f9449bb11d9f82b9f43c, type: 2}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Photo_basecolor-dithered
+    second: {fileID: 2800000, guid: 807107c94f7e0ad4eb5bb8094c1ac81f, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: Sirnik_Walls.fbx_Hall_basecolor
+    second: {fileID: 2800000, guid: f0996fcfe3f4232469ca398906d31bb6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: bed_basecolor
+    second: {fileID: 2800000, guid: 555391e218756054597cc69ca4d23be3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: blue_door_frame_basecolor
+    second: {fileID: 2800000, guid: 651eabbd12c8081468c93a102c3251fd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: books_basecolor
+    second: {fileID: 2800000, guid: 66591c27f3f5d20408c40a90ea24aba4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: captain_chair_basecolor
+    second: {fileID: 2800000, guid: fd6d4618d7f6c2e44a4c0321deb64666, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: captain_walls_basecolor
+    second: {fileID: 2800000, guid: 74ffd5cdec36af44a9e5741012a44063, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: chair_basecolor
+    second: {fileID: 2800000, guid: 960b0c3709ed39646ab450a3c6e03636, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: chut_basecolor
+    second: {fileID: 2800000, guid: f3c08c76b419a7d4bacb6d625504722c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: coffee_table_basecolor
+    second: {fileID: 2800000, guid: a6a80c9ad65a71d408ac596626de7b10, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: control_table_basecolor
+    second: {fileID: 2800000, guid: f082592252ed8064291518b558bbf0dd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: cryo_(broken)_basecolor
+    second: {fileID: 2800000, guid: 9d228704ae5bbe64ea1b3bbfc477e910, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: cryo_basecolor
+    second: {fileID: 2800000, guid: e5cdc86fc53c11747857cc6e42a38ee7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_basecolor
+    second: {fileID: 2800000, guid: 64a25eb64dacbeb41b29b22428bc55f1, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: electro_panel_door_basecolor
+    second: {fileID: 2800000, guid: 2fc706f3bb63e3b4a8b0925adb0b6e9c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: elevator_basecolor
+    second: {fileID: 2800000, guid: 68416b2b4d283db409096a9d8f978c54, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: elevator_float_basecolor
+    second: {fileID: 2800000, guid: e9dc72be1d887ac419a893241e76d081, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: grey_door_frame_basecolor
+    second: {fileID: 2800000, guid: 6b61f5768ad39584ab29a9f709ba0665, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: grey_left_door_basecolor
+    second: {fileID: 2800000, guid: c957fc402a2b0ab478c7cb8275166098, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: grey_right_door_basecolor
+    second: {fileID: 2800000, guid: 52b282a2af6cea34bb7f25487f250015, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: lamp_basecolor
+    second: {fileID: 2800000, guid: 7aa04854bd567cd48a3258286411e83d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: locker_basecolor
+    second: {fileID: 2800000, guid: c61a4212cbdd8164697dc1270bb79abf, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: map_001_basecolor
+    second: {fileID: 2800000, guid: 69f42d5fbf7e04f46bfd14cc91d80c88, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: map_basecolor
+    second: {fileID: 2800000, guid: 122f27a36be96d141a83427eab0d886b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: notepad_basecolor
+    second: {fileID: 2800000, guid: 0f229637631f21146aab50b7550b91a8, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: paper_001_basecolor
+    second: {fileID: 2800000, guid: 024d89eb68929464ebb69a65ae31d55d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: room_basecolor
+    second: {fileID: 2800000, guid: c3dde77370c49484fad43966f6af9c31, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: sirnik_col
+    second: {fileID: 2800000, guid: f59b2a54bbf97624bb331defbece155a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: table_001_basecolor
+    second: {fileID: 2800000, guid: a0340c6d31505ac4bb6e27b654535408, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: table_basecolor
+    second: {fileID: 2800000, guid: a5994bda0f90761468c262e191527bd6, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tablet_basecolor
+    second: {fileID: 2800000, guid: 4c8f13df7ea54274eac0693d3edef60d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: terminal_(broken)_basecolor
+    second: {fileID: 2800000, guid: f37d6d9564813e5439647c02472d8973, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: terminal_basecolor
+    second: {fileID: 2800000, guid: 3b8e32a27cc23f349b115f3bcfb4c794, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tube_003_basecolor
+    second: {fileID: 2800000, guid: d73c86fc8627ba14a951ac19971d5499, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tube_004_basecolor
+    second: {fileID: 2800000, guid: 3b76e97fec5f20e4488c1c56fc1f7013, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: tube_basecolor
+    second: {fileID: 2800000, guid: d74cda289eb90cf448a8aaadd6d0ada7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: vent_basecolor
+    second: {fileID: 2800000, guid: 8280bbd7b1b3513439e0b8012a778a1c, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: "\u0444\u043E\u043D_\u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0433\u043E_\u0449\u0438\u0442\u043A\u0430-dithered"
+    second: {fileID: 2800000, guid: eb33a2657bc92d5438cd53188da8e3a5, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: "\u0449\u0438\u0442\u043E\u043A_\u043F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430-dithered"
+    second: {fileID: 2800000, guid: 12e4523158cf71241bdbcaa6b704f387, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
