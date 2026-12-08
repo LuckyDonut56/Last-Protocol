@@ -7,7 +7,11 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerInterfaces playerInterfaces;
+    [SerializeField] private InventoryManager inventoryManager;
     [SerializeField] private PanelCloseupController puzzlePanel;
+    [SerializeField] private Photo photoScript;
+    [SerializeField] private TabletInteraction tabletScript;
 
     private void Start()
     {
@@ -21,37 +25,66 @@ public class PauseMenu : MonoBehaviour
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
-        if(puzzlePanel != null && puzzlePanel.IsOpen)
+        if (puzzlePanel != null && puzzlePanel.IsOpen)
         {
             puzzlePanel.Close();
             return;
         }
 
-        if (pausePanel == null) return;
+        if (tabletScript != null && tabletScript.IsOpen)
+        {
+            tabletScript.Close();
+            return;
+        }
 
         if (pausePanel.activeSelf)
-        {
             ResumeGame();
-        }
         else
-        {
-            playerController.enabled = false;
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            pausePanel.SetActive(true);
-            Time.timeScale = 0f;
-        }
+            PauseGame();
+    }
+
+    private void PauseGame()
+    {
+        playerController.enabled = false;
+        playerInterfaces.enabled = false;
+        inventoryManager.enabled = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        pausePanel.SetActive(true);
+        Time.timeScale = 0f;
     }
 
     public void ResumeGame()
     {
+        bool anyBlockingPanel = (puzzlePanel != null && puzzlePanel.IsOpen) ||
+                                (tabletScript != null && tabletScript.IsOpen);
+
+        if (anyBlockingPanel)
+            return;
+
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
         Time.timeScale = 1f;
-        playerController.enabled = true;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+
+        bool photoOpen = photoScript != null && photoScript.IsOpen;
+
+        if (photoOpen)
+        {
+            playerController.enabled = false;
+            playerInterfaces.enabled = false;
+            inventoryManager.enabled = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            playerController.enabled = true;
+            playerInterfaces.enabled = true;
+            inventoryManager.enabled = true;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     public void OpenMainMenu()

@@ -9,8 +9,13 @@ public class TabletInteraction : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private string correctPassword = "0427";
 
+    private bool isOpen;
+
+    public bool IsOpen => isOpen;
+
     public void OpenTablet()
     {
+        isOpen = true;
         Time.timeScale = 0f;
         playerController.enabled = false;
         tabletPanel.SetActive(true);
@@ -33,11 +38,12 @@ public class TabletInteraction : MonoBehaviour
         statusText.text = "WRONG PASSWORD";
     }
 
-    public void CloseTablet()
+    public void Close()
     {
+        isOpen = false;
         tabletPanel.SetActive(false);
-        Time.timeScale = 0f;
-        playerController.enabled = false;
+        Time.timeScale = 1f;
+        playerController.enabled = true;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
