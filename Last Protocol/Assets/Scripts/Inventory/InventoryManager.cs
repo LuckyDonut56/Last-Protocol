@@ -92,8 +92,8 @@ public class InventoryManager : MonoBehaviour
 
         currentItem = Instantiate(item.heldPrefab, handPoint.position, handPoint.rotation, handPoint);
 
-        currentItem.transform.localPosition = Vector3.zero;
-        currentItem.transform.localRotation = Quaternion.identity;
+        //currentItem.transform.localPosition = Vector3.zero;
+        //currentItem.transform.localRotation = Quaternion.identity;
     }
 
     public void RemoveSelectedItem()
