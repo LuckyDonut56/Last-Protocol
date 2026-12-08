@@ -2545,6 +2545,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5227114353745133182, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+--- !u!114 &620336807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620336802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 469f02d2665e4fd46bf4710e6cb45da8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TabletUse
+  playerCamera: {fileID: 330585545}
+  tabletWindow: {fileID: 0}
+  useDistance: 2
 --- !u!1 &630842734 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4866481933567107639, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
@@ -6706,6 +6721,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -5160652863706378124, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 620336806}
+    - targetCorrespondingSourceObject: {fileID: -5160652863706378124, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 620336807}
   m_SourcePrefab: {fileID: 100100000, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
 --- !u!1 &1592111047 stripped
 GameObject:
