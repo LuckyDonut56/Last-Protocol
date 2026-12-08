@@ -402,8 +402,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b5659449c5fac4fbb4efc5d29e0530, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtonHover
-  clickSound: {fileID: 8300000, guid: 51b9dff398312464488bb4fd2cd92f8c, type: 3}
-  clickVolume: 0.35
 --- !u!1 &182783678
 GameObject:
   m_ObjectHideFlags: 0
@@ -927,8 +925,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b5659449c5fac4fbb4efc5d29e0530, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtonHover
-  clickSound: {fileID: 8300000, guid: 51b9dff398312464488bb4fd2cd92f8c, type: 3}
-  clickVolume: 0.35
 --- !u!114 &500412480
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1231,8 +1227,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b5659449c5fac4fbb4efc5d29e0530, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtonHover
-  clickSound: {fileID: 8300000, guid: 51b9dff398312464488bb4fd2cd92f8c, type: 3}
-  clickVolume: 0.35
 --- !u!1 &1294145384
 GameObject:
   m_ObjectHideFlags: 0
@@ -1296,7 +1290,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 0}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1734,8 +1728,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b5659449c5fac4fbb4efc5d29e0530, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtonHover
-  clickSound: {fileID: 8300000, guid: 51b9dff398312464488bb4fd2cd92f8c, type: 3}
-  clickVolume: 0.35
 --- !u!1 &1641531356
 GameObject:
   m_ObjectHideFlags: 0
@@ -2343,8 +2335,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8b5659449c5fac4fbb4efc5d29e0530, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuButtonHover
-  clickSound: {fileID: 8300000, guid: 51b9dff398312464488bb4fd2cd92f8c, type: 3}
-  clickVolume: 0.35
 --- !u!114 &1824607764
 MonoBehaviour:
   m_ObjectHideFlags: 0
