@@ -1,0 +1,104 @@
+using UnityEngine;
+
+public class InventoryManager : MonoBehaviour
+{
+    public static InventoryManager Instance;
+
+    [Header("Inventory")]
+    public InventorySlot[] slots = new InventorySlot[5];
+
+    [Header("Player")]
+    public Transform handPoint;
+
+    private int selectedSlot = 0;
+    private GameObject currentItem;
+
+    public int SelectedSlot => selectedSlot;
+
+    private void Awake()
+    {
+        Instance = this;
+
+        for (int i = 0; i < slots.Length; i++)
+            if (slots[i] == null)
+                slots[i] = new InventorySlot();
+    }
+
+    private void Start()
+    {
+        SelectSlot(0);
+    }
+
+    private void Update()
+    {
+        for (int i = 0; i < slots.Length && i < 9; i++)
+            if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
+                SelectSlot(i);
+
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+
+        if (scroll > 0)
+            SelectSlot((selectedSlot - 1 + slots.Length) % slots.Length);
+        else if (scroll < 0)
+            SelectSlot((selectedSlot + 1) % slots.Length);
+
+        if (Input.GetKeyDown(KeyCode.Q))
+            RemoveSelectedItem();
+    }
+
+    public bool AddItem(ItemData item)
+    {
+        if (item == null)
+            return false;
+
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].IsEmpty())
+            {
+                slots[i].SetItem(item);
+
+                if (i == selectedSlot)
+                    EquipSelectedItem();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void SelectSlot(int index)
+    {
+        if (index < 0 || index >= slots.Length)
+            return;
+
+        selectedSlot = index;
+
+        EquipSelectedItem();
+    }
+
+    private void EquipSelectedItem()
+    {
+        if (currentItem != null)
+        {
+            Destroy(currentItem);
+            currentItem = null;
+        }
+
+        ItemData item = slots[selectedSlot].item;
+
+        if (item == null || item.heldPrefab == null)
+            return;
+
+        currentItem = Instantiate(item.heldPrefab, handPoint.position, handPoint.rotation, handPoint);
+
+        currentItem.transform.localPosition = Vector3.zero;
+        currentItem.transform.localRotation = Quaternion.identity;
+    }
+
+    public void RemoveSelectedItem()
+    {
+        slots[selectedSlot].Clear();
+        EquipSelectedItem();
+    }
+}
