@@ -372,7 +372,7 @@ MonoBehaviour:
   passwordInput: {fileID: 1073794219}
   statusText: {fileID: 523101199}
   playerController: {fileID: 642059579}
-  correctPassword: 0427
+  correctPassword: Mila2178
 --- !u!224 &41889212
 RectTransform:
   m_ObjectHideFlags: 0

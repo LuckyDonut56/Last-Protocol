@@ -31,7 +31,7 @@ public class TabletInteraction : MonoBehaviour
     {
         if (passwordInput.text == correctPassword)
         {
-            statusText.text = "ACCESS GRANTED\nЕhe end of the zero version!";
+            statusText.text = "ACCESS GRANTED\nThe end of the zero version!";
             return;
         }
 
