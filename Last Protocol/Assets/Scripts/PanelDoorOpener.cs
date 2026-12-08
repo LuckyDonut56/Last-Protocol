@@ -5,7 +5,12 @@ public class PanelDoorOpener : MonoBehaviour, IInteractable
 {
     [Header("Settings")]
     [SerializeField] private float openAngle = 90f;   
-    [SerializeField] private float speed = 3f;  
+    [SerializeField] private float speed = 3f;
+
+    [Header("Door Sounds")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
 
     private bool isOpen;
     private Quaternion closedRotation;
@@ -20,6 +25,16 @@ public class PanelDoorOpener : MonoBehaviour, IInteractable
 
     public void Interact()
     {
+        if (audioSource != null && openSound != null)
+        {
+            audioSource.PlayOneShot(openSound);
+        }
+
+        if (audioSource != null && closeSound != null)
+        {
+            audioSource.PlayOneShot(closeSound);
+        }
+
         isOpen = !isOpen;
 
         if (rotationRoutine != null)

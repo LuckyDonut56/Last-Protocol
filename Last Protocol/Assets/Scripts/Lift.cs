@@ -15,6 +15,9 @@ public class CircularElevator : MonoBehaviour
     [Header("Player")]
     [SerializeField] private string playerTag = "Player";
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource elevatorAudio;
+
     private CharacterController currentPlayer;
 
     private MeshCollider platformCollider;
@@ -128,6 +131,8 @@ public class CircularElevator : MonoBehaviour
             yield break;
         }
 
+        elevatorAudio.Play();
+
         while (Vector3.Distance(rb.position, topPoint.position) > 0.01f)
         {
             Vector3 nextPosition = Vector3.MoveTowards(rb.position, topPoint.position, elevatorSpeed * Time.fixedDeltaTime);
@@ -156,6 +161,8 @@ public class CircularElevator : MonoBehaviour
             elevatorRoutine = null;
             yield break;
         }
+
+        elevatorAudio.Play();
 
         while (Vector3.Distance(rb.position, bottomPoint.position) > 0.01f)
         {

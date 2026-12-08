@@ -20,6 +20,7 @@ public class WireDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     private RectTransform parentRect;
     private CanvasGroup plugGroup;
     private Vector2 startPos;
+    private bool dragging;
 
     private void Awake()
     {
@@ -32,6 +33,10 @@ public class WireDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
 
     public void OnBeginDrag(PointerEventData e)
     {
+        // После решения головоломки провода не трогаем
+        dragging = puzzle == null || !puzzle.IsSolved;
+        if (!dragging) return;
+
         // Отключаем провод от текущего сокета (если он был подключен)
         if (puzzle != null)
         {
@@ -42,6 +47,7 @@ public class WireDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     }
     public void OnDrag(PointerEventData e)
     {
+        if (!dragging) return;
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 parentRect, e.position, e.pressEventCamera, out var local))
         {
@@ -55,6 +61,8 @@ public class WireDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
 
     public void OnEndDrag(PointerEventData e)
     {
+        if (!dragging) return;
+        dragging = false;
         plugGroup.blocksRaycasts = true;
 
         var hit = e.pointerCurrentRaycast.gameObject;

@@ -15,7 +15,11 @@ public class WirePuzzle : MonoBehaviour
         Symbol.Square
     };
 
-    private bool[] wireConnected;
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip wireConnectSound;
+
+    private int[] socketOfWire;   // -1 = не подключён
     private bool[] socketTaken;
     private int connectedCount;
     private bool solved;
@@ -25,7 +29,8 @@ public class WirePuzzle : MonoBehaviour
 
     private void Awake()
     {
-        wireConnected = new bool[socketForWire.Length];
+        socketOfWire = new int[socketForWire.Length];
+        for (int i = 0; i < socketOfWire.Length; i++) socketOfWire[i] = -1;
         socketTaken = new bool[System.Enum.GetValues(typeof(Symbol)).Length];
     }
 
@@ -34,36 +39,56 @@ public class WirePuzzle : MonoBehaviour
         return socketForWire[wireIndex];
     }
 
+    // Подключается к любому свободному гнезду (правильному или нет).
     public bool TryConnect(int wireIndex, Symbol socket)
     {
         if (solved) return false;
-
-        if (wireConnected[wireIndex] || socketTaken[(int)socket])
+        if (socketOfWire[wireIndex] != -1 || socketTaken[(int)socket])
             return false;
 
-        if (socketForWire[wireIndex] != socket)
-            return false;
-
-        wireConnected[wireIndex] = true;
+        socketOfWire[wireIndex] = (int)socket;
         socketTaken[(int)socket] = true;
         connectedCount++;
-
+        Play(wireConnectSound);
         if (connectedCount == socketForWire.Length)
-            solved = true;
+            CheckResult();
+
         return true;
     }
 
     public void DisconnectWire(int wireIndex)
     {
-        if (!wireConnected[wireIndex]) return;
+        if (solved) return; // после победы провода заблокированы
+        if (socketOfWire[wireIndex] == -1) return;
 
-        Symbol socket = socketForWire[wireIndex];
-
-        wireConnected[wireIndex] = false;
-        socketTaken[(int)socket] = false;
+        socketTaken[socketOfWire[wireIndex]] = false;
+        socketOfWire[wireIndex] = -1;
         connectedCount--;
+    }
 
-        if (solved)
-            solved = false;
+    private void CheckResult()
+    {
+        for (int i = 0; i < socketForWire.Length; i++)
+        {
+            if (socketOfWire[i] != (int)socketForWire[i])
+            {
+                return;
+            }
+        }
+
+        solved = true;
+    }
+
+    private void Play(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip);
+    }
+    public void PlayWireConnectSound()
+    {
+        if (audioSource != null && wireConnectSound != null)
+        {
+            audioSource.PlayOneShot(wireConnectSound);
+        }
     }
 }
