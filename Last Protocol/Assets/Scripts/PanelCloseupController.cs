@@ -1,15 +1,12 @@
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 public class PanelCloseupController : MonoBehaviour, IInteractable
 {
     [Header("What to show")]
-    [SerializeField] private GameObject panelRoot; 
+    [SerializeField] private GameObject panelRoot;
 
     [Header("Player scripts to switch off while the panel is open")]
-    [SerializeField] private Behaviour[] disableWhileOpen; 
+    [SerializeField] private Behaviour[] disableWhileOpen;
 
     private CursorLockMode previousLock;
     private bool previousVisible;
@@ -20,12 +17,6 @@ public class PanelCloseupController : MonoBehaviour, IInteractable
     private void Start()
     {
         if (panelRoot != null) panelRoot.SetActive(false);
-    }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
-            Close();
     }
 
     public void Open()
@@ -57,12 +48,7 @@ public class PanelCloseupController : MonoBehaviour, IInteractable
         Cursor.visible = previousVisible;
     }
 
-    public void CloseDelayed(float seconds)
-    {
-        Invoke(nameof(Close), seconds);
-    }
-    public void Interact()
-    {
-        Open();
-    }
+    public void CloseDelayed(float seconds) => Invoke(nameof(Close), seconds);
+
+    public void Interact() => Open();
 }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -5,6 +6,8 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private PlayerController playerController;
+    [SerializeField] private PanelCloseupController puzzlePanel;
 
     private void Start()
     {
@@ -18,12 +21,23 @@ public class PauseMenu : MonoBehaviour
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
+        if(puzzlePanel != null && puzzlePanel.IsOpen)
+        {
+            puzzlePanel.Close();
+            return;
+        }
+
+        if (pausePanel == null) return;
+
         if (pausePanel.activeSelf)
         {
             ResumeGame();
         }
         else
         {
+            playerController.enabled = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
             pausePanel.SetActive(true);
             Time.timeScale = 0f;
         }
@@ -35,11 +49,16 @@ public class PauseMenu : MonoBehaviour
             pausePanel.SetActive(false);
 
         Time.timeScale = 1f;
+        playerController.enabled = true;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     public void OpenMainMenu()
     {
         Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         SceneManager.LoadScene("MainMenu");
     }
 }
