@@ -1700,13 +1700,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HotbarUI
   inventory: {fileID: 91046848}
   slotIcons:
-  - {fileID: 924531871}
-  - {fileID: 1730281638}
-  - {fileID: 2115680540}
-  - {fileID: 720618286}
-  - {fileID: 1147333949}
-  - {fileID: 901521471}
   - {fileID: 2762663869373168061}
+  - {fileID: 1147333949}
+  - {fileID: 2115680540}
+  - {fileID: 2115680540}
+  - {fileID: 1730281638}
+  - {fileID: 924531871}
+  - {fileID: 901521471}
   slotBackgrounds:
   - {fileID: 2762663869373168064}
   - {fileID: 1147333950}
@@ -3940,17 +3940,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4681535627731196060, guid: 7829f139a4618fa4eaf618f3c7a83ccc, type: 3}
   m_PrefabInstance: {fileID: 720618284}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &720618286 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8357120930148532467, guid: 7829f139a4618fa4eaf618f3c7a83ccc, type: 3}
-  m_PrefabInstance: {fileID: 720618284}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &720991355 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -8729978444397768275, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}

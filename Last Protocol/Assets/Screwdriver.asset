@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Screwdriver
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Screwdriver
-  icon: {fileID: 0}
+  icon: {fileID: 1078440463592202472, guid: f23697959e600424799fb40690b0b461, type: 3}
   worldPrefab: {fileID: 3621922537211465535, guid: 2cbfd11cc24d10b4d93b3660c2a21703, type: 3}
   heldPrefab: {fileID: 3621922537211465535, guid: 2cbfd11cc24d10b4d93b3660c2a21703, type: 3}
