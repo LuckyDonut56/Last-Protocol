@@ -7,8 +7,6 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private PlayerController playerController;
-    [SerializeField] private PlayerInterfaces playerInterfaces;
-    [SerializeField] private InventoryManager inventoryManager;
     [SerializeField] private PanelCloseupController puzzlePanel;
     [SerializeField] private Photo photoScript;
     [SerializeField] private TabletInteraction tabletScript;
@@ -25,17 +23,21 @@ public class PauseMenu : MonoBehaviour
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
+        // Пазл — закрыть по Escape
         if (puzzlePanel != null && puzzlePanel.IsOpen)
         {
             puzzlePanel.Close();
             return;
         }
 
+        // Планшет — закрыть по Escape
         if (tabletScript != null && tabletScript.IsOpen)
         {
             tabletScript.Close();
             return;
         }
+
+        // Фото — Escape не трогает, идёт дальше и открывает паузу
 
         if (pausePanel.activeSelf)
             ResumeGame();
@@ -46,8 +48,6 @@ public class PauseMenu : MonoBehaviour
     private void PauseGame()
     {
         playerController.enabled = false;
-        playerInterfaces.enabled = false;
-        inventoryManager.enabled = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         pausePanel.SetActive(true);
@@ -56,10 +56,8 @@ public class PauseMenu : MonoBehaviour
 
     public void ResumeGame()
     {
-        bool anyBlockingPanel = (puzzlePanel != null && puzzlePanel.IsOpen) ||
-                                (tabletScript != null && tabletScript.IsOpen);
-
-        if (anyBlockingPanel)
+        if ((puzzlePanel != null && puzzlePanel.IsOpen) ||
+            (tabletScript != null && tabletScript.IsOpen))
             return;
 
         if (pausePanel != null)
@@ -67,21 +65,18 @@ public class PauseMenu : MonoBehaviour
 
         Time.timeScale = 1f;
 
-        bool photoOpen = photoScript != null && photoScript.IsOpen;
+        // Контроллер включаем ВСЕГДА — фото его больше не касается.
+        playerController.enabled = true;
 
+        // Курсор: если фото открыто — оставляем видимым, иначе прячем.
+        bool photoOpen = photoScript != null && photoScript.IsOpen;
         if (photoOpen)
         {
-            playerController.enabled = false;
-            playerInterfaces.enabled = false;
-            inventoryManager.enabled = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
         else
         {
-            playerController.enabled = true;
-            playerInterfaces.enabled = true;
-            inventoryManager.enabled = true;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
