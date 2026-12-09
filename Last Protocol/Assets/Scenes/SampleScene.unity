@@ -372,7 +372,7 @@ MonoBehaviour:
   passwordInput: {fileID: 1073794219}
   statusText: {fileID: 523101199}
   playerController: {fileID: 642059579}
-  correctPassword: Mila2178
+  correctPassword: Mila2171
 --- !u!224 &41889212
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10660,8 +10660,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuResumeGame
   pausePanel: {fileID: 521980811}
   playerController: {fileID: 642059579}
-  playerInterfaces: {fileID: 642059583}
-  inventoryManager: {fileID: 91046848}
   puzzlePanel: {fileID: 487669501}
   photoScript: {fileID: 156537013}
   tabletScript: {fileID: 41889211}
