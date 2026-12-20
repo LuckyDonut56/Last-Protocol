@@ -32,6 +32,7 @@ public sealed class MenuAudio : MonoBehaviour
 
     void Update()
     {
+        effects.volume = Preferences.Effects;
         fade = Mathf.MoveTowards(fade, 1, Mathf.Min(Time.unscaledDeltaTime, .05f) / 2f);
         music.volume = Volume * Mathf.SmoothStep(0, 1, fade);
     }

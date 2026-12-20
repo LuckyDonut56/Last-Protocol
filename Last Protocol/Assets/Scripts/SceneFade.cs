@@ -1,40 +1,69 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 public sealed class SceneFade : MonoBehaviour
 {
-    float volume;
+    public static bool Waking { get; private set; }
     Image curtain;
+    Volume focus;
+    VolumeProfile profile;
+    Canvas hud;
 
     void Awake()
     {
-        volume = AudioListener.volume;
+        Waking = true;
         AudioListener.volume = 0;
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32000;
-        curtain = new GameObject("Black", typeof(Image)).GetComponent<Image>();
-        curtain.transform.SetParent(transform, false);
-        curtain.rectTransform.anchorMin = Vector2.zero;
-        curtain.rectTransform.anchorMax = Vector2.one;
-        curtain.rectTransform.sizeDelta = Vector2.zero;
-        curtain.raycastTarget = false;
-        curtain.color = Color.black;
+        curtain = DeckUI.ScreenPanel(transform,Color.black).GetComponent<Image>();
+        if (Preferences.Detail != 0)
+        {
+            focus = gameObject.AddComponent<Volume>();
+            focus.priority = 100;
+            focus.isGlobal = true;
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            focus.sharedProfile = profile;
+            var blur = profile.Add<DepthOfField>(true);
+            blur.mode.Override(DepthOfFieldMode.Gaussian);
+            blur.gaussianStart.Override(.1f);
+            blur.gaussianEnd.Override(1);
+            blur.gaussianMaxRadius.Override(1.45f);
+        }
     }
 
     IEnumerator Start()
     {
-        yield return null;
-        for (float time = 0; time < 1.25f; time += Mathf.Min(Time.unscaledDeltaTime, .05f))
+        hud = FindAnyObjectByType<HotbarUI>()?.GetComponentInParent<Canvas>();
+        if (hud) hud.enabled = false;
+        DeckUI.Label(transform,"[ SPACE ]  SKIP",0,-Screen.height*.39f,300,45,
+            Mathf.Max(14,Screen.height*.018f),DeckUI.Paper);
+        var breath = gameObject.AddComponent<AudioSource>();
+        breath.clip = Resources.Load<AudioClip>("Deck/Breath");
+        breath.volume = .45f;
+        breath.Play();
+        for (float t=0; t<3.65f; t+=Mathf.Min(.05f,Time.unscaledDeltaTime))
         {
-            float amount = Mathf.SmoothStep(0, 1, time / 1.25f);
-            curtain.color = new Color(0, 0, 0, 1 - amount);
-            AudioListener.volume = volume * amount;
+            if (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
+                Keyboard.current?.escapeKey.wasPressedThisFrame == true) break;
+            float amount = Mathf.SmoothStep(0,1,t/3.5f);
+            curtain.color = new Color(0,0,0,1-amount);
+            if (focus) focus.weight = 1-amount;
+            AudioListener.volume = Preferences.Level * Mathf.SmoothStep(0,1,t/1.6f);
             yield return null;
         }
+        if (hud) hud.enabled = true;
         Destroy(gameObject);
     }
 
-    void OnDestroy() => AudioListener.volume = volume;
+    void OnDestroy()
+    {
+        if (profile) Destroy(profile);
+        Waking = false;
+        AudioListener.volume = Preferences.Level;
+    }
 }

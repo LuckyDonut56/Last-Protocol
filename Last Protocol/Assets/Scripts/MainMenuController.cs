@@ -29,18 +29,13 @@ public class MainMenuController : MonoBehaviour
         if (exitConfirmation) exitConfirmation.SetActive(false);
         if (musicVolume)
         {
-            musicVolume.SetValueWithoutNotify(audioBus.Volume);
-            ShowVolume(audioBus.Volume);
-            musicVolume.onValueChanged.AddListener(value =>
-            {
-                audioBus.SetVolume(value);
-                ShowVolume(value);
-            });
+            var background = menu.transform.Find("Background");
+            foreach (Transform child in background)
+                if (child.name != "Cryo bay") child.gameObject.SetActive(false);
+            OptionsPanel.Open(background,BackToMainMenu);
         }
         if (menu) menu.alpha = 0;
     }
-
-    void ShowVolume(float value) => percentage.text = Mathf.RoundToInt(value * 100) + "%";
 
     void Update()
     {

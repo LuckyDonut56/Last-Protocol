@@ -40,6 +40,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        gameObject.AddComponent<ShipAmbience>();
         new GameObject("Scene fade", typeof(RectTransform), typeof(SceneFade));
     }
 
@@ -59,6 +60,12 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (Time.timeScale == 0) return;
+        if (SceneFade.Waking)
+        {
+            UpdateGroundedState();
+            HandleMovement();
+            return;
+        }
         ReadInput();
         UpdateGroundedState();
 
@@ -96,7 +103,7 @@ public class PlayerController : MonoBehaviour
             if (mouse.leftButton.wasPressedThisFrame) CaptureMouse();
             return;
         }
-        Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * .1f);
+        Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * .1f * Preferences.Sensitivity);
         float mouseX = delta.x;
         float mouseY = delta.y;
 

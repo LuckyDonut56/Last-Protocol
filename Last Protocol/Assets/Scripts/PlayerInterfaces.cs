@@ -41,7 +41,7 @@ public class PlayerInterfaces : MonoBehaviour
     void Update()
     {
         var eye = playerCamera.transform;
-        if (Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
+        if (SceneFade.Waking || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
             !Physics.Raycast(eye.position, eye.forward, out var hit, interactDistance))
         {
             Clear();
