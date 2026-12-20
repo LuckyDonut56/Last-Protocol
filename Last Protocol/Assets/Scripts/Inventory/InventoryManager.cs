@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class InventoryManager : MonoBehaviour
 {
@@ -31,18 +32,20 @@ public class InventoryManager : MonoBehaviour
 
     private void Update()
     {
+        var keys = Keyboard.current;
+        if (keys == null || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked) return;
         for (int i = 0; i < slots.Length && i < 9; i++)
-            if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)))
+            if (keys[Key.Digit1 + i].wasPressedThisFrame)
                 SelectSlot(i);
 
-        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
 
         if (scroll > 0)
             SelectSlot((selectedSlot - 1 + slots.Length) % slots.Length);
         else if (scroll < 0)
             SelectSlot((selectedSlot + 1) % slots.Length);
 
-        if (Input.GetKeyDown(KeyCode.Q))
+        if (keys.qKey.wasPressedThisFrame)
             RemoveSelectedItem();
     }
 

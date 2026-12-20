@@ -13,6 +13,7 @@ public class PanelDoorOpener : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip closeSound;
 
     private bool isOpen;
+    public bool IsOpen => isOpen;
     private Quaternion closedRotation;
     private Quaternion openRotation;
     private Coroutine rotationRoutine;
@@ -25,12 +26,12 @@ public class PanelDoorOpener : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (audioSource != null && openSound != null)
+        if (!isOpen && audioSource != null && openSound != null)
         {
             audioSource.PlayOneShot(openSound);
         }
 
-        if (audioSource != null && closeSound != null)
+        if (isOpen && audioSource != null && closeSound != null)
         {
             audioSource.PlayOneShot(closeSound);
         }

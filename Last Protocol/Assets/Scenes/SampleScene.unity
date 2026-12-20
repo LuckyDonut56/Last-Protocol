@@ -372,7 +372,7 @@ MonoBehaviour:
   passwordInput: {fileID: 1073794219}
   statusText: {fileID: 523101199}
   playerController: {fileID: 642059579}
-  correctPassword: Mila2171
+  correctPassword: 2171
 --- !u!224 &41889212
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1832,8 +1832,8 @@ Camera:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1914,7 +1914,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 1
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -2045,7 +2045,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041C\u0438\u043B\u0430, 7 \u043B\u0435\u0442\n07.11.2178\n"
+  m_text: "\u041c\u0438\u043b\u0435 \u0441\u0435\u0433\u043e\u0434\u043d\u044f 7!\n07.11.2178\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -2864,7 +2864,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.03137255, g: 0.050980393, b: 0.08627451, a: 0.9411765}
+  m_Color: {r: 0.015, g: 0.038, b: 0.054, a: 0.76}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3632,7 +3632,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2f24fcb51f889b44b64cb7e8ebf6648, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInterfaces
-  interactDistance: 6
+  interactDistance: 2.8
 --- !u!82 &642059584
 AudioSource:
   m_ObjectHideFlags: 0
@@ -5263,7 +5263,7 @@ MonoBehaviour:
   m_CharacterValidation: 0
   m_RegexValue: 
   m_GlobalPointSize: 30
-  m_CharacterLimit: 0
+  m_CharacterLimit: 4
   m_OnEndEdit:
     m_PersistentCalls:
       m_Calls:
@@ -7183,7 +7183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Enter password...
+  m_text: PIN  /  4 digits
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -7598,7 +7598,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8880698536992543636, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -8880698536992543636, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7682,7 +7682,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 048a1f6961221e14c9312c433c286850, type: 2}
     - target: {fileID: -7550440626349836391, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -7550440626349836391, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7766,7 +7766,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 080e22589d3d28a4e85d801a2b79dc3e, type: 2}
     - target: {fileID: -1294892128559850198, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -1294892128559850198, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7798,7 +7798,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 3f2095b4407580248a137402004ce7c4, type: 2}
     - target: {fileID: -206254283356321021, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: -206254283356321021, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7874,7 +7874,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: b61e147c302981345947113ac642999d, type: 2}
     - target: {fileID: 4073680261343121730, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4073680261343121730, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7910,7 +7910,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 4a609d52b311e444b82e7cb9a50ce16a, type: 2}
     - target: {fileID: 5701795859802828481, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5701795859802828481, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7938,7 +7938,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5958438921693756439, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5958438921693756439, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -7978,7 +7978,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 9cda1f4fa956fcb438c0b8a8ea6c5d21, type: 2}
     - target: {fileID: 6800325588945520740, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6800325588945520740, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -8014,7 +8014,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: fc5e1a093c17fc94095ddfe6ad544107, type: 2}
     - target: {fileID: 8912049515002365231, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
-      value: 15
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 8912049515002365231, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Color.b
@@ -9046,11 +9046,11 @@ RectTransform:
   - {fileID: 1901966386}
   m_Father: {fileID: 521980812}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -600, y: 0}
-  m_SizeDelta: {x: 600, y: 65}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.09, y: 0.5}
+  m_AnchorMax: {x: 0.09, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -44}
+  m_SizeDelta: {x: 440, y: 76}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1825271493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9289,8 +9289,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
-  m_fontSizeBase: 34
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9377,11 +9377,11 @@ RectTransform:
   - {fileID: 2090617320}
   m_Father: {fileID: 521980812}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -600, y: -75}
-  m_SizeDelta: {x: 600, y: 65}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.09, y: 0.5}
+  m_AnchorMax: {x: 0.09, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -134}
+  m_SizeDelta: {x: 440, y: 76}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1906766363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9596,11 +9596,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 521980812}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -400, y: -400}
-  m_SizeDelta: {x: 1000, y: 150}
-  m_Pivot: {x: 0.5, y: 1}
+  m_AnchorMin: {x: 0.09, y: 0.5}
+  m_AnchorMax: {x: 0.09, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 170}
+  m_SizeDelta: {x: 820, y: 170}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1913049550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9621,7 +9621,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SYSTEM PAUSED
+  m_text: PAUSED
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -9648,15 +9648,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 64
-  m_fontSizeBase: 64
+  m_fontSize: 110
+  m_fontSizeBase: 110
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -10646,8 +10646,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ba30cf1e6ee610418022360235971e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuResumeGame
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
   pausePanel: {fileID: 521980811}
+  playerHud: {fileID: 260853402}
   playerController: {fileID: 642059579}
   puzzlePanel: {fileID: 487669501}
   photoScript: {fileID: 156537013}
@@ -10738,8 +10739,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
-  m_fontSizeBase: 34
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

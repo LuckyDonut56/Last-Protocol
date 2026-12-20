@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -6,6 +5,7 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private Canvas playerHud;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PanelCloseupController puzzlePanel;
     [SerializeField] private Photo photoScript;
@@ -37,7 +37,11 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        // Фото — Escape не трогает, идёт дальше и открывает паузу
+        if (photoScript && photoScript.IsOpen)
+        {
+            photoScript.ClosePanel();
+            return;
+        }
 
         if (pausePanel.activeSelf)
             ResumeGame();
@@ -50,6 +54,7 @@ public class PauseMenu : MonoBehaviour
         playerController.enabled = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        if (playerHud) playerHud.enabled = false;
         pausePanel.SetActive(true);
         Time.timeScale = 0f;
     }
@@ -65,21 +70,8 @@ public class PauseMenu : MonoBehaviour
 
         Time.timeScale = 1f;
 
-        // Контроллер включаем ВСЕГДА — фото его больше не касается.
+        if (playerHud) playerHud.enabled = true;
         playerController.enabled = true;
-
-        // Курсор: если фото открыто — оставляем видимым, иначе прячем.
-        bool photoOpen = photoScript != null && photoScript.IsOpen;
-        if (photoOpen)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
-        else
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-        }
     }
 
     public void OpenMainMenu()

@@ -40,7 +40,7 @@ public class PlayerCameraBobbing : MonoBehaviour
     private void Update()
     {
         Vector3 delta = transform.position - lastPos;
-        currentSpeed = delta.magnitude / Time.deltaTime;
+        currentSpeed = Time.deltaTime > 0 ? delta.magnitude / Time.deltaTime : 0;
         lastPos = transform.position;
     }
 
@@ -60,7 +60,7 @@ public class PlayerCameraBobbing : MonoBehaviour
             targetFreq = frequency;  
         }
 
-        currentAmp = Mathf.Lerp(currentAmp, targetAmp, 5f * Time.deltaTime);
+        currentAmp = Mathf.Lerp(currentAmp, targetAmp, (targetAmp > 0 ? 5f : returnSpeed) * Time.deltaTime);
         currentFreq = Mathf.Lerp(currentFreq, targetFreq, 5f * Time.deltaTime);
 
         phase += currentFreq * Time.deltaTime;
