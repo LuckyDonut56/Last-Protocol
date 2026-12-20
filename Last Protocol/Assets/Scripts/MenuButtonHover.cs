@@ -2,41 +2,62 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+    IPointerDownHandler, ISelectHandler, IDeselectHandler
 {
-    private TMP_Text buttonText;
-    private string normalText;
-    private Color normalColor;
+    [SerializeField] AudioClip clickSound;
+    [SerializeField] float clickVolume = .35f;
+    TMP_Text label;
+    string caption;
+    Color normal;
+    Vector2 origin;
+    bool hovered, selected, showingPrompt;
 
-    private readonly Color hoverColor = new Color32(101, 217, 255, 255);
-
-    private void Awake()
+    void Awake()
     {
-        buttonText = GetComponentInChildren<TMP_Text>();
+        label = GetComponentInChildren<TMP_Text>();
+        if (!label) return;
+        caption = label.text.Trim();
+        normal = label.color;
+        origin = label.rectTransform.anchoredPosition;
+    }
 
-        if (buttonText == null)
+    void Update()
+    {
+        if (!label) return;
+        bool active = hovered || selected;
+        var accent = new Color32(229,185,79,255);
+        if (active != showingPrompt)
         {
-            Debug.LogError("Button text not found!", this);
-            return;
+            showingPrompt = active;
+            label.text = active ? "> " + caption : caption;
         }
-
-        normalText = buttonText.text;
-        normalColor = buttonText.color;
+        float speed = Time.unscaledDeltaTime * 16;
+        label.color = Color.Lerp(label.color, active ? accent : normal, speed);
+        var shift = active && label.alignment == TextAlignmentOptions.Left ? 12 : 0;
+        label.rectTransform.anchoredPosition = Vector2.Lerp(label.rectTransform.anchoredPosition,
+            origin + Vector2.right * shift, speed);
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnPointerEnter(PointerEventData data)
     {
-        if (buttonText == null) return;
-
-        buttonText.text = "> " + normalText;
-        buttonText.color = hoverColor;
+        hovered = true;
+        if (MenuAudio.Instance) MenuAudio.Instance.Hover();
     }
-
-    public void OnPointerExit(PointerEventData eventData)
+    public void OnPointerExit(PointerEventData data) => hovered = false;
+    public void OnSelect(BaseEventData data) => selected = true;
+    public void OnDeselect(BaseEventData data) => selected = false;
+    public void OnPointerDown(PointerEventData data)
     {
-        if (buttonText == null) return;
-
-        buttonText.text = normalText;
-        buttonText.color = normalColor;
+        if (MenuAudio.Instance) MenuAudio.Instance.Click(clickSound, clickVolume);
+    }
+    void OnDisable()
+    {
+        hovered = selected = false;
+        if (!label) return;
+        showingPrompt = false;
+        label.text = caption;
+        label.color = normal;
+        label.rectTransform.anchoredPosition = origin;
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -39,9 +40,17 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        new GameObject("Scene fade", typeof(RectTransform), typeof(SceneFade));
     }
 
-    void Start()
+    void OnEnable() => CaptureMouse();
+
+    void OnApplicationFocus(bool focused)
+    {
+        if (focused && isActiveAndEnabled && Time.timeScale > 0) CaptureMouse();
+    }
+
+    void CaptureMouse()
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -49,6 +58,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0) return;
         ReadInput();
         UpdateGroundedState();
 
@@ -60,10 +70,16 @@ public class PlayerController : MonoBehaviour
 
     void ReadInput()
     {
-        inputHorizontal = Input.GetAxisRaw("Horizontal");
-        inputVertical = Input.GetAxisRaw("Vertical");
-        inputRun = Input.GetKey(KeyCode.LeftShift);
-        inputJumpPressed = Input.GetButtonDown("Jump");
+        var keys = Keyboard.current;
+        inputHorizontal = inputVertical = 0;
+        inputRun = inputJumpPressed = false;
+        if (keys == null) return;
+        if (keys.wKey.isPressed || keys.upArrowKey.isPressed) inputVertical++;
+        if (keys.sKey.isPressed || keys.downArrowKey.isPressed) inputVertical--;
+        if (keys.dKey.isPressed || keys.rightArrowKey.isPressed) inputHorizontal++;
+        if (keys.aKey.isPressed || keys.leftArrowKey.isPressed) inputHorizontal--;
+        inputRun = keys.leftShiftKey.isPressed;
+        inputJumpPressed = keys.spaceKey.wasPressedThisFrame;
     }
 
     void UpdateGroundedState()
@@ -73,8 +89,16 @@ public class PlayerController : MonoBehaviour
 
     void HandleMouseLook()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        var mouse = Mouse.current;
+        if (mouse == null || !Application.isFocused) return;
+        if (Cursor.lockState != CursorLockMode.Locked)
+        {
+            if (mouse.leftButton.wasPressedThisFrame) CaptureMouse();
+            return;
+        }
+        Vector2 delta = mouse.delta.ReadValue() * (mouseSensitivity * .1f);
+        float mouseX = delta.x;
+        float mouseY = delta.y;
 
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
