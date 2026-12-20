@@ -11,18 +11,37 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Photo photoScript;
     [SerializeField] private TabletInteraction tabletScript;
 
+    GameObject options;
+    void CloseSettings()
+    {
+        PlayerPrefs.Save();
+        Destroy(options);
+        pausePanel.SetActive(true);
+    }
+
     private void Start()
     {
-        if (pausePanel != null)
+        var back = pausePanel.transform.Find("MainMenuButton").GetComponent<RectTransform>();
+        var settings = Instantiate(back,back.parent);
+        settings.name = "SettingsButton";
+        settings.GetComponentInChildren<TMPro.TMP_Text>(true).text = "SETTINGS";
+        back.anchoredPosition += Vector2.down * 90;
+        var button = settings.GetComponent<UnityEngine.UI.Button>();
+        button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+        button.onClick.AddListener(()=>{
             pausePanel.SetActive(false);
+            options = OptionsPanel.Open(pausePanel.transform.parent,CloseSettings);
+        });
+        pausePanel.SetActive(false);
     }
 
     private void Update()
     {
-        if (pausePanel == null || Keyboard.current == null ||
+        if (SceneFade.Waking || pausePanel == null || Keyboard.current == null ||
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
+        if (options) { CloseSettings(); return; }
         // Пазл — закрыть по Escape
         if (puzzlePanel != null && puzzlePanel.IsOpen)
         {

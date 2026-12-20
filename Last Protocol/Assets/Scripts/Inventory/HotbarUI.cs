@@ -1,58 +1,64 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class HotbarUI : MonoBehaviour
 {
-    [Header("Ссылки")]
     public InventoryManager inventory;
+    Image[] frames, icons;
+    TMP_Text caption;
+    ItemData[] shown;
+    int selected = -1;
 
-    [Header("Иконки предметов (ItemSprite)")]
-    public Image[] slotIcons = new Image[6];
-
-    [Header("Фоны ячеек (Slot)")]
-    public Image[] slotBackgrounds = new Image[6];
-
-    [Header("Цвета ячеек")]
-    public Color normalColor = new Color(0.2f, 0.2f, 0.2f, 1f);
-    public Color selectedColor = new Color(1f, 0.75f, 0.2f, 1f);
-
-    private void Awake()
+    void Start()
     {
-        if (inventory == null)
-            inventory = FindAnyObjectByType<InventoryManager>();
-    }
-
-    private void Update()
-    {
-        if (inventory == null || inventory.slots == null)
-            return;
-
-        UpdateUI();
-    }
-
-    private void UpdateUI()
-    {
-        for (int i = 0; i < slotIcons.Length; i++)
+        if (!inventory) inventory = InventoryManager.Instance;
+        foreach (Transform child in transform) child.gameObject.SetActive(false);
+        var root = DeckUI.Box(transform.parent,"Equipment",0,82,700,90);
+        root.anchorMin = root.anchorMax = new Vector2(.5f,0);
+        root.anchoredPosition = new Vector2(0,82);
+        int n = inventory.slots.Length;
+        frames = new Image[n];
+        icons = new Image[n];
+        shown = new ItemData[n];
+        for (int i=0; i<n; i++)
         {
-            if (i < slotBackgrounds.Length && slotBackgrounds[i] != null)
+            var frame = DeckUI.Panel(root,"Slot "+(i+1),(i-(n-1)*.5f)*87,0,76,76,Color.clear);
+            frames[i] = frame.GetComponent<Image>();
+            DeckUI.Panel(frame,"Inset",0,0,72,72,new Color(.03f,.06f,.08f,.75f));
+            var icon = DeckUI.Panel(frame,"Item",4,-4,50,50,Color.white).GetComponent<Image>();
+            icon.preserveAspect = true;
+            icon.enabled = false;
+            icons[i] = icon;
+            DeckUI.Label(frame,(i+1).ToString(),-25,24,20,22,16,DeckUI.Paper);
+        }
+        caption = DeckUI.Label(root,"",0,74,650,40,23,DeckUI.Paper);
+    }
+
+    void Update()
+    {
+        int next = inventory.SelectedSlot;
+        if (next != selected || shown[next] != inventory.slots[next].item)
+        {
+            selected = next;
+            var item = inventory.slots[selected].item;
+            caption.text = item ? item.itemName : "";
+        }
+        for (int i=0; i<icons.Length; i++)
+        {
+            var item = inventory.slots[i].item;
+            if (item != shown[i])
             {
-                slotBackgrounds[i].color = inventory.SelectedSlot == i ? selectedColor : normalColor;
+                shown[i] = item;
+                icons[i].sprite = item ? item.icon : null;
+                icons[i].enabled = icons[i].sprite;
             }
-
-            if (slotIcons[i] == null)
-                continue;
-
-            if (i >= inventory.slots.Length || inventory.slots[i] == null)
-            {
-                slotIcons[i].sprite = null;
-                slotIcons[i].enabled = false;
-                continue;
-            }
-
-            ItemData item = inventory.slots[i].item;
-
-            slotIcons[i].sprite = item != null ? item.icon : null;
-            slotIcons[i].enabled = item != null;
+            bool active = i == selected;
+            Color target = active ? DeckUI.Gold : new Color(.53f,.65f,.7f,item ? .58f : .18f);
+            float speed = Time.deltaTime*16;
+            frames[i].color = Color.Lerp(frames[i].color,target,speed);
+            var rect = frames[i].rectTransform;
+            rect.localScale = Vector3.Lerp(rect.localScale,Vector3.one*(active?1.1f:1),speed);
         }
     }
 }
