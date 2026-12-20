@@ -15,6 +15,7 @@ public sealed class InteractionOutline
         {
             float angle = i * Mathf.PI / 4;
             var edge = new Material(shader) { renderQueue = 2981 };
+            edge.SetColor("_Tint",UITheme.Main.mint);
             edge.SetVector("_Offset", new Vector4(Mathf.Cos(angle), Mathf.Sin(angle), 0, 0) * 2);
             edge.SetInt("_Compare", (int)CompareFunction.NotEqual);
             edge.SetInt("_Pass", (int)StencilOp.Keep);

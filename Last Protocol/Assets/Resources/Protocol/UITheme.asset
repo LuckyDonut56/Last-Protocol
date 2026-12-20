@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f7eb89c99a200445ac633ea12a37b39, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: Assembly-CSharp::UITheme
+  background: {r: 0.015686275, g: 0.078431375, b: 0.07058824, a: 1}
+  surface: {r: 0.047058824, g: 0.15686275, b: 0.13333334, a: 1}
+  idle: {r: 0.0627451, g: 0.20784314, b: 0.17254902, a: 1}
+  mint: {r: 0.5529412, g: 0.9098039, b: 0.75686276, a: 1}
+  hover: {r: 0.6509804, g: 0.9607843, b: 0.8352941, a: 1}
+  pressed: {r: 0.39607844, g: 0.8, b: 0.6392157, a: 1}
+  paper: {r: 0.9490196, g: 0.9411765, b: 0.9098039, a: 1}
+  muted: {r: 0.5686275, g: 0.6666667, b: 0.6313726, a: 1}
+  ink: {r: 0.023529412, g: 0.09019608, b: 0.07450981, a: 1}
+  disabled: {r: 0.20392157, g: 0.34901962, b: 0.30980393, a: 1}
+  warning: {r: 0.9372549, g: 0.33333334, b: 0.3019608, a: 1}
+  display: {fileID: 12800000, guid: b63dbdc5cc5cd2f42a0d157894ee3e43, type: 3}
+  body: {fileID: 12800000, guid: 61e669597d1645042928920c968773fa, type: 3}
+  numbers: {fileID: 12800000, guid: 160a82e98f72d544a99f0f0ed6b4ca99, type: 3}
+  button: {fileID: 6477667539691751128, guid: b986505619cc79746a45cfc585a9cc67, type: 3}
+  section: {fileID: 641370633697252233, guid: c41ce47a6e30c304684e46c30c022fa2, type: 3}
+  slider: {fileID: 7249930612012600077, guid: 288b88928c5df7a4b8cef06251941e81, type: 3}
+  selector: {fileID: 5561305592447524563, guid: 459efc78573b477419d74fd3c67a183f, type: 3}
+  slot: {fileID: 1764697779144367628, guid: ccfb776888f0cd04a9613626cbab0cd9, type: 3}
+  titleSize: 100
+  headingSize: 56
+  sectionSize: 40
+  buttonSize: 32
+  bodySize: 28
+  smallSize: 22
+  slotSize: 18
+  width: 1120
+  header: 90
+  row: 72
+  gap: 10
+  inset: 42
+  indent: 130
+  padding: 22
+  slotWidth: 80
+  slotGap: 10
+  border: 1
+  activeBorder: 2
+  expandTime: 0.18
+  highlightTime: 0.14
+  slotTime: 0.1
+  fadeTime: 0.8
+  pauseOpacity: 0.73
+  settingsOpacity: 0.95
+  slotOpacity: 0.76
+  selectionOpacity: 0.24

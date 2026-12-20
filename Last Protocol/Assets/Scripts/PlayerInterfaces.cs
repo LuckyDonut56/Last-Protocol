@@ -9,7 +9,7 @@ public class PlayerInterfaces : MonoBehaviour
     Camera playerCamera;
     InteractionOutline outline;
     MonoBehaviour focus;
-    TextMeshProUGUI hint;
+    GameObject hint;
     WirePuzzle puzzle;
 
     void Start()
@@ -26,16 +26,13 @@ public class PlayerInterfaces : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920,1080);
         scaler.matchWidthOrHeight = 1;
-        hint = new GameObject("Action", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        hint.transform.SetParent(hud.transform, false);
-        hint.rectTransform.sizeDelta = new Vector2(360,48);
-        hint.rectTransform.anchoredPosition = Vector2.down * 62;
-        hint.alignment = TextAlignmentOptions.Center;
-        hint.raycastTarget = false;
-        hint.fontSize = 25;
-        hint.fontStyle = FontStyles.Bold;
-        hint.outlineWidth = .22f;
-        hint.enabled = false;
+        var t = UITheme.Main;
+        var row = DeckUI.Panel(hud.transform,"Interaction",0,-72,226,50,UITheme.Alpha(t.background,.86f));
+        DeckUI.Panel(row,"Key",-81,0,64,50,t.mint);
+        DeckUI.Label(row,"[E]",-81,0,64,50,t.smallSize,t.ink).font = t.Numbers;
+        DeckUI.Label(row,"INTERACT",32,0,162,50,t.smallSize,t.paper);
+        hint = row.gameObject;
+        hint.SetActive(false);
     }
 
     void Update()
@@ -61,15 +58,7 @@ public class PlayerInterfaces : MonoBehaviour
         {
             focus = target;
             outline.SetTarget(target);
-            string verb = target switch
-            {
-                ItemPickup => "Pick up",
-                PanelDoorOpener door => door.IsOpen ? "Close" : "Open",
-                TabletUse => "Use",
-                _ => "Inspect"
-            };
-            hint.text = "<color=#E5B94F>[E]</color>  " + verb;
-            hint.enabled = true;
+            hint.SetActive(true);
         }
 
         if (Keyboard.current?.eKey.wasPressedThisFrame == true)
@@ -84,7 +73,7 @@ public class PlayerInterfaces : MonoBehaviour
     void Clear()
     {
         focus = null;
-        if (hint) hint.enabled = false;
+        if (hint) hint.SetActive(false);
     }
 
     void OnDisable() => Clear();

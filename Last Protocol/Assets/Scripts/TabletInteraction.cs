@@ -16,7 +16,10 @@ public class TabletInteraction : MonoBehaviour
     bool restoreInventory;
     const string Hint = "Hint: Her year of birth";
 
-    readonly TMP_Text[] digits = new TMP_Text[4];
+    readonly Graphic[] dots = new Graphic[4];
+    RectTransform keypad;
+    TMP_FontAsset tabletFont;
+    static readonly Color TextColor = new Color32(0,34,36,255);
     RectTransform card;
     TMP_Text header;
     Canvas hud;
@@ -31,19 +34,40 @@ public class TabletInteraction : MonoBehaviour
         var hidden = passwordInput.gameObject.AddComponent<CanvasGroup>();
         hidden.alpha = 0;
         hidden.blocksRaycasts = false;
-        var shade = DeckUI.ScreenPanel(tabletPanel.transform,new Color(.01f,.025f,.04f,.84f));
-        card = DeckUI.Panel(shade,"Captain",0,0,840,640,DeckUI.Ink);
-        DeckUI.Panel(card,"Top",0,318,840,4,DeckUI.Gold);
-        DeckUI.Label(card,"CAPTAIN   /   PERSONAL TERMINAL",0,234,730,56,22,DeckUI.Gold);
-        header = DeckUI.Label(card,"ENTER PIN",0,140,740,83,49,DeckUI.Paper);
+        tabletFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        card = DeckUI.ScreenPanel(tabletPanel.transform,Color.white);
+        card.name = "TabletScreen";
+        StatusBar();
+        header = Text(card,"Enter PIN",0,345,820,62);
+        keypad = DeckUI.Box(card,"Keypad",0,0,640,1080);
         for (int i=0;i<4;i++)
         {
-            var cell = DeckUI.Panel(card,"Digit", (i-1.5f)*113,18,91,115,new Color(.09f,.15f,.18f));
-            digits[i] = DeckUI.Label(cell,"",0,0,90,110,54,DeckUI.Paper);
-            DeckUI.Panel(cell,"Line",0,-56,91,3,DeckUI.Gold);
+            var ring = Circle(keypad,(i-1.5f)*70,259,31,TextColor);
+            dots[i] = Circle(ring.transform,0,0,23,Color.white);
         }
-        statusText = DeckUI.Label(card,Hint,0,-113,740,110,27,DeckUI.Paper);
-        DeckUI.Action(card,"[ESC]  BACK",0,-238,380,Close);
+        for (int i=0;i<10;i++)
+        {
+            string digit = i.ToString();
+            int index = i==0 ? 10 : i-1;
+            var key = Circle(keypad,(index%3-1)*188,125-(index/3)*146,124,Color.white);
+            key.name = "Digit "+digit;
+            Text(key.transform,digit,0,0,124,60);
+            Bind(key,()=>EditPin(digit),new Color32(235,235,235,255));
+        }
+        var cancel = Text(keypad,"Cancel",-188,-313,170,37);
+        Bind(cancel,Close,TextColor);
+        var erase = DeckUI.Panel(keypad,"Backspace",188,-313,124,124,Color.clear);
+        var icon = DeckUI.Box(erase,"Delete",0,0,84,54);
+        Line(icon,-35,11,31,45);
+        Line(icon,-35,-11,31,-45);
+        Line(icon,6,22,62,0);
+        Line(icon,6,-22,62,0);
+        Line(icon,36,0,46,90);
+        Line(icon,7,0,28,45);
+        Line(icon,7,0,28,-45);
+        Bind(erase.GetComponent<Image>(),()=>EditPin(null),Color.clear);
+        statusText = Text(card,"",0,-449,860,26);
+        passwordInput.onFocusSelectAll = false;
         passwordInput.characterValidation = TMP_InputField.CharacterValidation.Digit;
         passwordInput.characterLimit = 4;
         passwordInput.onValueChanged.AddListener(CheckDigits);
@@ -51,6 +75,69 @@ public class TabletInteraction : MonoBehaviour
         statusText.fontSizeMin = 16;
         statusText.fontSizeMax = 30;
         statusText.alignment = TextAlignmentOptions.Center;
+    }
+
+    TMP_Text Text(Transform parent,string value,float x,float y,float width,float size)
+    {
+        var label = DeckUI.Label(parent,value,x,y,width,size*1.7f,size,TextColor);
+        label.font = tabletFont;
+        label.fontStyle = FontStyles.Bold;
+        return label;
+    }
+
+    static Graphic Circle(Transform parent,float x,float y,float diameter,Color color)
+    {
+        var circle = DeckUI.Box(parent,"Circle",x,y,diameter,diameter).gameObject.AddComponent<SliderThumb>();
+        circle.color = color;
+        circle.raycastTarget = false;
+        return circle;
+    }
+
+    static void Line(Transform parent,float x,float y,float length,float angle)
+    {
+        DeckUI.Panel(parent,"Stroke",x,y,length,4,TextColor).localRotation = Quaternion.Euler(0,0,angle);
+    }
+
+    void StatusBar()
+    {
+        var clock = Text(card,"09:41",104,-48,152,35);
+        clock.rectTransform.anchorMin = clock.rectTransform.anchorMax = Vector2.up;
+        var battery = DeckUI.Panel(card,"Battery",-80,-48,56,28,TextColor);
+        battery.anchorMin = battery.anchorMax = Vector2.one;
+        DeckUI.Panel(battery,"Inset",0,0,50,22,Color.white);
+        DeckUI.Panel(battery,"Charge",-2,0,41,16,TextColor);
+        DeckUI.Panel(battery,"Terminal",31,0,4,12,TextColor);
+        var padlock = DeckUI.Box(card,"Lock",0,-45,40,40);
+        padlock.anchorMin = padlock.anchorMax = new Vector2(.5f,1);
+        Circle(padlock,0,9,22,TextColor);
+        Circle(padlock,0,9,15,Color.white);
+        DeckUI.Panel(padlock,"Body",0,-7,32,25,TextColor);
+        DeckUI.Panel(padlock,"Inset",0,-7,25,18,Color.white);
+    }
+
+    static void Bind(Graphic graphic,UnityEngine.Events.UnityAction action,Color normal)
+    {
+        graphic.raycastTarget = true;
+        graphic.color = Color.white;
+        var button = graphic.gameObject.AddComponent<Button>();
+        button.targetGraphic = graphic;
+        button.navigation = new Navigation {mode=Navigation.Mode.None};
+        var colors = button.colors;
+        colors.normalColor = colors.selectedColor = normal;
+        colors.highlightedColor = normal == Color.clear ? new Color(0,0,0,.04f) : normal*.9f;
+        colors.pressedColor = normal == Color.clear ? new Color(0,0,0,.1f) : normal*.72f;
+        colors.fadeDuration = .07f;
+        button.colors = colors;
+        button.onClick.AddListener(action);
+    }
+
+    void EditPin(string digit)
+    {
+        if (!IsOpen || unlocked) return;
+        string pin = passwordInput.text;
+        if (digit != null) passwordInput.text = pin + digit;
+        else if (pin.Length>0) passwordInput.text = pin.Substring(0,pin.Length-1);
+        passwordInput.caretPosition = passwordInput.text.Length;
     }
 
     public void OpenTablet()
@@ -68,8 +155,8 @@ public class TabletInteraction : MonoBehaviour
         if (unlocked) return;
         passwordInput.SetTextWithoutNotify("");
         CheckDigits("");
-        statusText.color = Color.white;
-        statusText.text = Hint;
+        statusText.color = UITheme.Main.ink;
+        statusText.text = "";
         passwordInput.Select();
         passwordInput.ActivateInputField();
     }
@@ -78,7 +165,8 @@ public class TabletInteraction : MonoBehaviour
     {
         if (unlocked) return;
         for (int i=0; i<4; i++)
-            this.digits[i].text = i<digits.Length ? digits[i].ToString() : "";
+            dots[i].color = i<digits.Length ? TextColor : Color.white;
+        if (digits.Length>0) statusText.text = "";
         if (digits.Length == 4) SubmitPassword();
     }
 
@@ -89,14 +177,15 @@ public class TabletInteraction : MonoBehaviour
         {
             unlocked = true;
             passwordInput.readOnly = true;
-            statusText.color = new Color32(143, 235, 187, 255);
+            keypad.gameObject.SetActive(false);
+            statusText.color = UITheme.Main.idle;
             header.text = "ACCESS GRANTED";
             statusText.text = "Opening captain's log...";
             StartCoroutine(Finish());
             return;
         }
 
-        statusText.color = new Color32(255, 171, 130, 255);
+        statusText.color = UITheme.Main.warning;
         CheckDigits("");
         statusText.text = "Incorrect PIN\n" + Hint;
         passwordInput.SetTextWithoutNotify("");
@@ -105,18 +194,14 @@ public class TabletInteraction : MonoBehaviour
 
     IEnumerator Finish()
     {
-        for (int i=0;i<4;i++)
-        {
-            digits[i].color = statusText.color;
-            yield return new WaitForSecondsRealtime(.14f);
-        }
-        foreach (var digit in digits) digit.transform.parent.gameObject.SetActive(false);
+        yield return new WaitForSecondsRealtime(.56f);
         header.text = "END OF DEMO";
         statusText.text = "Thank you for playing Last Protocol.";
-        DeckUI.Action(card,"MAIN MENU",0,12,370,()=>{
+        var main = DeckUI.Action(card,"MAIN MENU",0,12,370,()=>{
             Time.timeScale = 1;
             SceneManager.LoadScene("MainMenu");
         });
+        main.GetComponent<MenuButtonHover>().lightBackground = true;
     }
 
     void Update()

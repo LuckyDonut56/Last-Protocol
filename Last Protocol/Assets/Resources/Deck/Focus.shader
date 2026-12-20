@@ -15,7 +15,8 @@ Shader "LastProtocol/Focus"
         {
             Cull Off ZWrite Off ZTest LEqual
             ColorMask [_Write]
-            Stencil { Ref 1 ReadMask 1 WriteMask 1 Comp [_Compare] Pass [_Pass] }
+            // Cover the entire projected mesh even where depth precision rejects coplanar fragments.
+            Stencil { Ref 1 ReadMask 1 WriteMask 1 Comp [_Compare] Pass [_Pass] ZFail [_Pass] }
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

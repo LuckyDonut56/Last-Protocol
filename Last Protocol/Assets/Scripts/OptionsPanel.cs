@@ -5,48 +5,53 @@ using System;
 
 public static class OptionsPanel
 {
+    static UITheme T => UITheme.Main;
+
     public static GameObject Open(Transform parent, Action close)
     {
-        var root = DeckUI.ScreenPanel(parent,new Color(.01f,.025f,.04f,.78f));
-        var panel = DeckUI.Panel(root,"Settings",0,0,850,860,DeckUI.Ink);
-        DeckUI.Label(panel,"SETTINGS",-130,350,420,74,48,DeckUI.Paper,TextAlignmentOptions.Left);
-        DeckUI.Panel(panel,"Rule",0,296,680,2,DeckUI.Gold);
-        SliderRow(panel,"MASTER",235,"Master",Preferences.Master);
-        SliderRow(panel,"MUSIC",150,"MenuMusicVolume",PlayerPrefs.GetFloat("MenuMusicVolume",.55f));
-        SliderRow(panel,"EFFECTS",65,"Effects",Preferences.Effects);
-        SliderRow(panel,"SENSITIVITY",-20,"Sensitivity",Preferences.Sensitivity,.2f,3f);
-        Cycle(panel,"GRAPHICS",-115,new[]{"LOW","MEDIUM","HIGH"},Preferences.Detail,i=>{
+        var root = DeckUI.ScreenPanel(parent,UITheme.Alpha(T.background,T.settingsOpacity));
+        var panel = DeckUI.Box(root,"Settings",0,0,T.width,900);
+        DeckUI.Label(panel,"SETTINGS",0,365,T.width,84,T.headingSize,T.paper).font = T.Heading;
+        var accordion = panel.gameObject.AddComponent<SettingsAccordion>();
+        var audio = accordion.Add(0,"AUDIO",3);
+        var video = accordion.Add(1,"VIDEO",3);
+        var controls = accordion.Add(2,"CONTROLS",1);
+        SliderRow(audio,"MASTER",T.row,"Master",Preferences.Master);
+        SliderRow(audio,"MUSIC",0,"MenuMusicVolume",PlayerPrefs.GetFloat("MenuMusicVolume",.55f));
+        SliderRow(audio,"EFFECTS",-T.row,"Effects",Preferences.Effects);
+        SliderRow(controls,"SENSITIVITY",0,"Sensitivity",Preferences.Sensitivity,.2f,3f);
+        Cycle(video,"GRAPHICS",T.row,new[]{"LOW","MEDIUM","HIGH"},Preferences.Detail,i=>{
             PlayerPrefs.SetInt("Detail",i);
             Preferences.ApplyGraphics();
         });
-        Cycle(panel,"FRAME LIMIT",-195,new[]{"30","60","120","UNLIMITED"},Preferences.Limit,i=>{
+        Cycle(video,"FRAME LIMIT",0,new[]{"30","60","120","UNLIMITED"},Preferences.Limit,i=>{
             PlayerPrefs.SetInt("Limit",i);
             Application.targetFrameRate = Preferences.Limits[i];
         });
-        Cycle(panel,"FULLSCREEN",-275,new[]{"OFF","ON"},PlayerPrefs.GetInt("Fullscreen",Screen.fullScreen?1:0),i=>{
+        Cycle(video,"FULLSCREEN",-T.row,new[]{"OFF","ON"},PlayerPrefs.GetInt("Fullscreen",Screen.fullScreen?1:0),i=>{
             PlayerPrefs.SetInt("Fullscreen",i);
             if (!Application.isEditor) Screen.fullScreen = i == 1;
         });
         DeckUI.Action(panel,"BACK",0,-367,320,()=>{ PlayerPrefs.Save(); close(); });
+        accordion.Initialize();
         return root.gameObject;
     }
 
     static void Caption(Transform parent,string text,float y) =>
-        DeckUI.Label(parent,text,-215,y,250,52,24,DeckUI.Paper,TextAlignmentOptions.Left);
+        DeckUI.Label(parent,text,-T.width/2+T.indent+165,y,330,52,T.bodySize,T.ink,TextAlignmentOptions.Left);
 
     static void SliderRow(Transform parent,string title,float y,string key,float start,float min=0,float max=1)
     {
         Caption(parent,title,y);
-        var value = DeckUI.Label(parent,"",285,y,110,50,23,DeckUI.Gold,TextAlignmentOptions.Right);
-        var track = DeckUI.Panel(parent,key,72,y,300,46,Color.clear);
-        track.GetComponent<Image>().raycastTarget = true;
-        var rail = DeckUI.Panel(track,"Rail",0,0,300,4,new Color(.22f,.3f,.33f));
-        var fill = DeckUI.Panel(rail,"Fill",0,0,0,0,DeckUI.Gold);
-        var handle = DeckUI.Panel(track,"Thumb",0,0,12,-16,DeckUI.Paper);
-        var slider = track.gameObject.AddComponent<Slider>();
-        slider.targetGraphic = handle.GetComponent<Image>();
-        slider.fillRect = fill;
+        var value = DeckUI.Label(parent,"",375,y,110,50,T.bodySize,T.ink,TextAlignmentOptions.Right);
+        value.font = T.Numbers;
+        var track = DeckUI.Widget(T.slider,parent,key,110,y,300,48,Color.clear);
+        DeckUI.Panel(track,"Rail",0,0,300,3,T.ink);
+        var handle = DeckUI.Box(track,"Thumb",0,0,20,-28);
+        handle.gameObject.AddComponent<SliderThumb>().color = T.ink;
+        var slider = track.GetComponent<Slider>();
         slider.handleRect = handle;
+        Focus(slider,track.GetComponent<Image>());
         slider.minValue = min;
         slider.maxValue = max;
         slider.SetValueWithoutNotify(start);
@@ -63,7 +68,8 @@ public static class OptionsPanel
     static void Cycle(Transform parent,string title,float y,string[] names,int index,Action<int> change)
     {
         Caption(parent,title,y);
-        var value = DeckUI.Label(parent,names[index],130,y,270,50,24,DeckUI.Gold);
+        var value = DeckUI.Label(parent,names[index],230,y,270,50,T.bodySize,T.ink);
+        if (title=="FRAME LIMIT") value.font = T.Numbers;
         void Step(int step)
         {
             index = (index+step+names.Length)%names.Length;
@@ -72,11 +78,25 @@ public static class OptionsPanel
         }
         foreach(int sign in new[]{-1,1})
         {
-            var b=DeckUI.Action(parent,sign<0?"<":">",130+sign*175,y,70,()=>Step(sign));
-            UnityEngine.Object.Destroy(b.GetComponent<MenuButtonHover>());
-            b.transition = Selectable.Transition.ColorTint;
-            b.targetGraphic = b.GetComponentInChildren<TMP_Text>();
-            b.targetGraphic.raycastTarget = true;
+            var arrow = DeckUI.Widget(T.selector,parent,sign<0?"Previous":"Next",230+sign*175,y,60,54,Color.white);
+            DeckUI.Label(arrow,sign<0?"<":">",0,0,60,54,T.buttonSize,T.ink).font = T.Numbers;
+            var button = arrow.GetComponent<Button>();
+            button.onClick.AddListener(()=>Step(sign));
+            Focus(button,arrow.GetComponent<Image>());
         }
+    }
+
+    static void Focus(Selectable control,Image image)
+    {
+        image.color = Color.white;
+        control.targetGraphic = image;
+        control.transition = Selectable.Transition.ColorTint;
+        var colors = control.colors;
+        colors.normalColor = colors.disabledColor = Color.clear;
+        colors.highlightedColor = colors.selectedColor = T.hover;
+        colors.pressedColor = T.pressed;
+        colors.fadeDuration = T.highlightTime;
+        control.colors = colors;
+        image.canvasRenderer.SetColor(Color.clear);
     }
 }

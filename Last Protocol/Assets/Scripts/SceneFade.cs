@@ -20,7 +20,7 @@ public sealed class SceneFade : MonoBehaviour
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32000;
-        curtain = DeckUI.ScreenPanel(transform,Color.black).GetComponent<Image>();
+        curtain = DeckUI.ScreenPanel(transform,UITheme.Main.background).GetComponent<Image>();
         if (Preferences.Detail != 0)
         {
             focus = gameObject.AddComponent<Volume>();
@@ -40,7 +40,7 @@ public sealed class SceneFade : MonoBehaviour
     {
         hud = FindAnyObjectByType<HotbarUI>()?.GetComponentInParent<Canvas>();
         if (hud) hud.enabled = false;
-        DeckUI.Label(transform,"[ SPACE ]  SKIP",0,-Screen.height*.39f,300,45,
+        DeckUI.Label(transform,"[ SPACE ]  SKIP",0,-Screen.height*.39f,Screen.width*.36f,Screen.height*.06f,
             Mathf.Max(14,Screen.height*.018f),DeckUI.Paper);
         var breath = gameObject.AddComponent<AudioSource>();
         breath.clip = Resources.Load<AudioClip>("Deck/Breath");
@@ -51,7 +51,7 @@ public sealed class SceneFade : MonoBehaviour
             if (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
                 Keyboard.current?.escapeKey.wasPressedThisFrame == true) break;
             float amount = Mathf.SmoothStep(0,1,t/3.5f);
-            curtain.color = new Color(0,0,0,1-amount);
+            curtain.color = UITheme.Alpha(UITheme.Main.background,1-amount);
             if (focus) focus.weight = 1-amount;
             AudioListener.volume = Preferences.Level * Mathf.SmoothStep(0,1,t/1.6f);
             yield return null;

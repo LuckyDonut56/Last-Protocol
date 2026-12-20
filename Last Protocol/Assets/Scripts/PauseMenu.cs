@@ -15,12 +15,16 @@ public class PauseMenu : MonoBehaviour
     void CloseSettings()
     {
         PlayerPrefs.Save();
+        options.SetActive(false);
         Destroy(options);
         pausePanel.SetActive(true);
+        pausePanel.transform.Find("SettingsButton").GetComponent<UnityEngine.UI.Button>().Select();
     }
 
     private void Start()
     {
+        DeckUI.StyleMenu(pausePanel.transform);
+        pausePanel.GetComponent<UnityEngine.UI.Image>().color = UITheme.Alpha(UITheme.Main.background,UITheme.Main.pauseOpacity);
         var back = pausePanel.transform.Find("MainMenuButton").GetComponent<RectTransform>();
         var settings = Instantiate(back,back.parent);
         settings.name = "SettingsButton";
@@ -75,6 +79,7 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = true;
         if (playerHud) playerHud.enabled = false;
         pausePanel.SetActive(true);
+        pausePanel.transform.Find("ResumeButton").GetComponent<UnityEngine.UI.Button>().Select();
         Time.timeScale = 0f;
     }
 

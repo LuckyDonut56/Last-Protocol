@@ -26,7 +26,22 @@ public class MainMenuController : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         audioBus = MenuAudio.GetOrCreate();
-        if (exitConfirmation) exitConfirmation.SetActive(false);
+        if (exitConfirmation)
+        {
+            var t = UITheme.Main;
+            var root = menu.transform.Find("Background");
+            DeckUI.StyleMenu(root);
+            exitConfirmation.SetActive(false);
+            var dialog = exitConfirmation.transform;
+            dialog.GetComponent<Image>().color = UITheme.Alpha(t.background,.85f);
+            var panel = dialog.Find("ConfirmationPanel");
+            panel.GetComponent<Image>().color = t.surface;
+            panel.Find("Rule").gameObject.SetActive(false);
+            var question = dialog.Find("ConfirmationTitle").GetComponent<TMP_Text>();
+            question.font = t.Heading;
+            question.color = t.paper;
+            question.fontSize = t.buttonSize;
+        }
         if (musicVolume)
         {
             var background = menu.transform.Find("Background");
@@ -37,10 +52,15 @@ public class MainMenuController : MonoBehaviour
         if (menu) menu.alpha = 0;
     }
 
+    void Start()
+    {
+        if (exitConfirmation) menu.transform.Find("Background/StartButton").GetComponent<Button>().Select();
+    }
+
     void Update()
     {
         if (leaving) return;
-        if (menu) menu.alpha = Mathf.MoveTowards(menu.alpha, 1, Mathf.Min(Time.unscaledDeltaTime, .05f) * 1.25f);
+        if (menu) menu.alpha = Mathf.MoveTowards(menu.alpha, 1, Mathf.Min(Time.unscaledDeltaTime, .05f) / UITheme.Main.fadeTime);
         if (Keyboard.current?.escapeKey.wasPressedThisFrame != true) return;
         if (!exitConfirmation) BackToMainMenu();
         else if (exitConfirmation.activeSelf) CancelQuit();
@@ -80,10 +100,18 @@ public class MainMenuController : MonoBehaviour
     public void QuitGame() => ShowExitConfirmation();
     public void ShowExitConfirmation()
     {
+        foreach (var button in exitConfirmation.transform.parent.GetComponentsInChildren<Button>())
+            button.interactable = false;
         exitConfirmation.SetActive(true);
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(
             exitConfirmation.transform.Find("NoButton").gameObject);
     }
     public void ConfirmQuit() => Application.Quit();
-    public void CancelQuit() => exitConfirmation.SetActive(false);
+    public void CancelQuit()
+    {
+        exitConfirmation.SetActive(false);
+        foreach (var button in exitConfirmation.transform.parent.GetComponentsInChildren<Button>())
+            button.interactable = true;
+        exitConfirmation.transform.parent.Find("ExitButton").GetComponent<Button>().Select();
+    }
 }
