@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 using System.Collections;
 using UnityEngine;
 
@@ -180,7 +179,7 @@ public class TabletInteraction : MonoBehaviour
             keypad.gameObject.SetActive(false);
             statusText.color = UITheme.Main.idle;
             header.text = "ACCESS GRANTED";
-            statusText.text = "Opening captain's log...";
+            statusText.text = "Locating flight terminal...";
             StartCoroutine(Finish());
             return;
         }
@@ -195,12 +194,9 @@ public class TabletInteraction : MonoBehaviour
     IEnumerator Finish()
     {
         yield return new WaitForSecondsRealtime(.56f);
-        header.text = "END OF DEMO";
-        statusText.text = "Thank you for playing Last Protocol.";
-        var main = DeckUI.Action(card,"MAIN MENU",0,12,370,()=>{
-            Time.timeScale = 1;
-            SceneManager.LoadScene("MainMenu");
-        });
+        header.text = "FLIGHT CONTROL";
+        statusText.text = "Use the lift to reach the terminal on deck 02.";
+        var main = DeckUI.Action(card,"CLOSE",0,12,370,Close);
         main.GetComponent<MenuButtonHover>().lightBackground = true;
     }
 

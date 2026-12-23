@@ -45,6 +45,7 @@ public class PauseMenu : MonoBehaviour
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
+        if (FlightTerminal.Active) { FlightTerminal.Active.Close(); return; }
         if (options) { CloseSettings(); return; }
         // Пазл — закрыть по Escape
         if (puzzlePanel != null && puzzlePanel.IsOpen)
