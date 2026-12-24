@@ -1,13 +1,13 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public sealed class FlightDisplay
 {
     readonly UITheme theme = UITheme.Main;
-    readonly Color green = new Color32(0,110,76,255);
-    readonly Color red = new Color32(191,36,30,255);
-    readonly Color grid = new Color32(187,216,201,255);
+    readonly Color green = UITheme.Main.mint;
+    readonly Color red = UITheme.Main.warning;
+    readonly Color grid = new Color32(18,58,49,255);
     readonly Transform root, table;
     readonly TMP_Text title, output, prompt, feedback;
     readonly TMP_Text[] values = new TMP_Text[3];
@@ -54,20 +54,20 @@ public sealed class FlightDisplay
         scaler.referenceResolution = new Vector2(1920,1080);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         root = DeckUI.ScreenPanel(screen.transform,theme.background);
-        var left = Box(root,-417,0,990,984,theme.paper);
-        Box(root,507,0,810,984,theme.paper);
-        title = Text(left,"",-2,405,920,56,theme.ink,true);
-        output = Text(left,"",0,0,910,28,theme.ink,true);
+        var left = Box(root,-417,0,990,984,theme.surface);
+        Box(root,507,0,810,984,theme.surface);
+        title = Text(left,"",-2,405,920,56,green,true);
+        output = Text(left,"",0,0,910,28,theme.paper,true);
         output.rectTransform.sizeDelta = new Vector2(910,660);
         output.alignment = TextAlignmentOptions.TopLeft;
         feedback = Text(left,"",0,-347,910,25,green,true);
         Box(left,0,-420,930,82,theme.background);
         prompt = Text(left,"",0,-420,880,32,theme.mint,true);
         table = DeckUI.Box(left,"Scan",0,0,930,660);
-        Box(table,0,292,930,76,new Color32(201,236,217,255));
+        Box(table,0,292,930,76,theme.idle);
         string[] headers = {"ЦЕЛЬ","X","Y","R","ВРЕМЯ","РИСК"};
         int[] columns = {-405,-255,-125,-10,120,325};
-        for(int i=0;i<6;i++) Text(table,headers[i],columns[i],292,124,31,theme.ink);
+        for(int i=0;i<6;i++) Text(table,headers[i],columns[i],292,124,31,theme.muted);
         DrawGrid();
         rows = new Row[belt.contacts.Length];
         for(int i=0;i<rows.Length;i++)
@@ -77,18 +77,18 @@ public sealed class FlightDisplay
             row.band = row.line.GetComponent<Image>();
             row.stripe = Box(row.line,-462,0,6,88,theme.warning).gameObject;
             string name = "A"+(i+1);
-            Text(row.line,name,columns[0],0,100,36,theme.ink);
-            row.x = Text(row.line,"",columns[1],0,130,36,theme.ink);
-            row.y = Text(row.line,"",columns[2],0,130,36,theme.ink);
-            Text(row.line,belt.contacts[i].radius.ToString(),columns[3],0,80,36,theme.ink);
-            row.time = Text(row.line,"",columns[4],0,110,36,theme.ink);
+            Text(row.line,name,columns[0],0,100,36,theme.paper);
+            row.x = Text(row.line,"",columns[1],0,130,36,theme.paper);
+            row.y = Text(row.line,"",columns[2],0,130,36,theme.paper);
+            Text(row.line,belt.contacts[i].radius.ToString(),columns[3],0,80,36,theme.paper);
+            row.time = Text(row.line,"",columns[4],0,110,36,theme.paper);
             row.risk = Text(row.line,"",columns[5],0,175,36,green);
             row.stripe.transform.SetAsLastSibling();
             row.marker = DeckUI.Box(root,name,0,0,24,24);
             row.diamond = Box(row.marker,0,0,19,19,theme.warning).GetComponent<Image>();
             row.diamond.transform.localRotation = Quaternion.Euler(0,0,45);
             row.symbol = Circle(row.marker,26,green);
-            Circle(row.symbol,18,theme.paper);
+            Circle(row.symbol,18,theme.ink);
             Circle(row.symbol,8,green);
             row.id = Text(row.marker,name,47,0,60,32,green);
             Box(row.stripe.transform,682,0,19,19,theme.warning).localRotation = Quaternion.Euler(0,0,45);
@@ -97,10 +97,10 @@ public sealed class FlightDisplay
         for(int i=0;i<3;i++)
         {
             int x = 507+(i-1)*258;
-            Text(root,gauges[i],x,-315,220,28,theme.ink,true);
-            values[i] = Text(root,"",x,-379,220,60,theme.ink,true);
-            Box(root,x,-449,220,13,grid);
-            bars[i] = Box(root,x,-449,220,13,new Color32(67,207,155,255));
+            Text(root,gauges[i],x,-315,220,28,theme.paper,true);
+            values[i] = Text(root,"",x,-379,220,60,theme.paper,true);
+            Box(root,x,-449,220,13,theme.disabled);
+            bars[i] = Box(root,x,-449,220,13,green);
             if(i<2) Box(root,x+129,-380,2,168,theme.disabled);
         }
     }
@@ -116,24 +116,24 @@ public sealed class FlightDisplay
     const int Unit = 16;
     void DrawGrid()
     {
-        var plot = DeckUI.Box(root,"Radar",Center.x,Center.y,640,640);
+        var plot = DeckUI.Panel(root,"Radar",Center.x,Center.y,640,640,theme.ink);
         for(int i=-20;i<=20;i++)
         {
-            var color = i==0 ? theme.ink : i%5==0 ? new Color32(143,188,165,255) : grid;
+            var color = i==0 ? theme.disabled : i%5==0 ? new Color32(35,82,70,255) : grid;
             float width = i==0 ? 2.5f : 1.3f;
             Box(plot,i*Unit,0,width,640,color);
             Box(plot,0,i*Unit,640,width,color);
             if(i%10!=0) continue;
             string tick = i.ToString("+0;-0;0");
-            Text(plot,tick,i*Unit,-347,70,23,theme.ink);
-            Text(plot,tick,-360,i*Unit,70,23,theme.ink);
+            Text(plot,tick,i*Unit,-347,70,23,theme.muted);
+            Text(plot,tick,-360,i*Unit,70,23,theme.muted);
         }
-        Box(plot,0,0,640,2,theme.ink);
-        Box(plot,0,0,2,640,theme.ink);
-        Text(plot,"X",360,0,50,28,theme.ink);
-        Text(plot,"Y",0,347,50,28,theme.ink);
-        Box(plot,0,0,28,7,theme.ink);
-        Box(plot,0,0,7,28,theme.ink);
+        Box(plot,0,0,640,2,theme.disabled);
+        Box(plot,0,0,2,640,theme.disabled);
+        Text(plot,"X",360,0,50,28,green);
+        Text(plot,"Y",0,347,50,28,green);
+        Box(plot,0,0,28,7,theme.paper);
+        Box(plot,0,0,7,28,theme.paper);
         for(int i=0;i<dots.Length;i++) dots[i]=Box(plot,0,0,6,6,green);
     }
 
@@ -166,7 +166,7 @@ public sealed class FlightDisplay
             row.symbol.gameObject.SetActive(!risk);
             row.id.color=row.risk.color=risk ? red:green;
             row.stripe.SetActive(risk);
-            row.band.color=risk ? new Color32(249,215,206,255):Color.clear;
+            row.band.color=risk ? new Color32(49,41,38,255):Color.clear;
             row.risk.text=risk ? "УДАР":"МИМО";
             row.x.text=p.x.ToString("+0;-0;0");
             row.y.text=p.y.ToString("+0;-0;0");
