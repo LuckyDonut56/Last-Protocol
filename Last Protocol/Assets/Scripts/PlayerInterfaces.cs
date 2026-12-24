@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -10,6 +10,7 @@ public class PlayerInterfaces : MonoBehaviour
     InteractionOutline outline;
     MonoBehaviour focus;
     GameObject hint;
+    TMP_Text toolHint, actionLabel;
     WirePuzzle puzzle;
 
     void Start()
@@ -30,9 +31,11 @@ public class PlayerInterfaces : MonoBehaviour
         var row = DeckUI.Panel(hud.transform,"Interaction",0,-72,226,50,UITheme.Alpha(t.background,.86f));
         DeckUI.Panel(row,"Key",-81,0,64,50,t.mint);
         DeckUI.Label(row,"[E]",-81,0,64,50,t.smallSize,t.ink).font = t.Numbers;
-        DeckUI.Label(row,"INTERACT",32,0,162,50,t.smallSize,t.paper);
+        actionLabel = DeckUI.Label(row,"INTERACT",32,0,162,50,t.smallSize,t.paper);
         hint = row.gameObject;
         hint.SetActive(false);
+        toolHint = DeckUI.Label(hud.transform,"",0,-72,440,50,t.smallSize,t.mint);
+        toolHint.gameObject.SetActive(false);
     }
 
     void Update()
@@ -48,6 +51,7 @@ public class PlayerInterfaces : MonoBehaviour
         var action = hit.collider.GetComponentInParent<IInteractable>();
         var target = action as MonoBehaviour;
         if (!target || !target.isActiveAndEnabled ||
+            (target is VentExit exit && !exit.CanKick) ||
             (target is PanelCloseupController && puzzle && puzzle.IsSolved))
         {
             Clear();
@@ -57,11 +61,15 @@ public class PlayerInterfaces : MonoBehaviour
         if (focus != target)
         {
             focus = target;
+            actionLabel.text = target is VentExit ? "Выбить" : "INTERACT";
             outline.SetTarget(target);
-            hint.SetActive(true);
         }
 
-        if (Keyboard.current?.eKey.wasPressedThisFrame == true)
+        string message = target is VentCover vent ? vent.ToolHint : null;
+        hint.SetActive(message == null);
+        toolHint.gameObject.SetActive(message != null);
+        if (message != null) toolHint.text = message;
+        else if (Keyboard.current?.eKey.wasPressedThisFrame == true)
         {
             Clear();
             action.Interact();
@@ -74,8 +82,10 @@ public class PlayerInterfaces : MonoBehaviour
     {
         focus = null;
         if (hint) hint.SetActive(false);
+        if (toolHint) toolHint.gameObject.SetActive(false);
     }
 
     void OnDisable() => Clear();
     void OnDestroy() => outline?.Dispose();
 }
+

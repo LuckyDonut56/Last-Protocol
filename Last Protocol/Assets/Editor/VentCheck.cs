@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using System.Collections;
@@ -9,7 +9,7 @@ public static class VentCheck
     static IEnumerator test;
     public static void Play(){
         if(!Application.isBatchMode)throw new InvalidOperationException("Run this test from Unity batch mode.");
-        EditorSceneManager.OpenScene(VentBuilder.ScenePath);
+        EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
         SessionState.SetBool("checkDuct",true);
         EditorApplication.EnterPlaymode();
     }
@@ -63,7 +63,7 @@ public static class VentCheck
         var mouse=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
         for(int i=0;i<4;i++){
             var state=new UnityEngine.InputSystem.LowLevel.MouseState{position=cam.WorldToScreenPoint(gate.screws[i].position),buttons=1};
-            time=Time.time+1.1f;
+            time=Time.time+2.5f;
             while(gate.screws[i].gameObject.activeSelf && Time.time<time){
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,state);
                 UnityEngine.InputSystem.InputSystem.Update();
@@ -73,6 +73,12 @@ public static class VentCheck
             Debug.Log("VENT mouse "+i+" removed "+!gate.screws[i].gameObject.activeSelf);
             if(gate.screws[i].gameObject.activeSelf)throw new Exception("Screw did not release");
         }
+        time=Time.time+2;
+        while(gate.Inspecting && Time.time<time)yield return null;
+        if(!gate.Removed || gate.Inspecting)throw new Exception("Stuck inspecting");
+        Shot("Fallen",cam,cam.transform.position,gate.transform.position-cam.transform.position);
+        var exit=UnityEngine.Object.FindAnyObjectByType<VentExit>();
+        if(!exit || exit.CanKick)throw new Exception("Exit accessible from room");
         Debug.Log("VENT OPEN "+gate.Removed);
         crawl.SetLow(true); Physics.SyncTransforms();
         for(int pass=0;pass<2;pass++){
@@ -86,6 +92,17 @@ public static class VentCheck
                     Debug.Log("VENT HIT "+tr.InverseTransformPoint(body.transform.position)+" "+string.Join(", ",Physics.OverlapSphere(body.transform.position,.395f).Select(c=>c.name)));
                     if(i>150)break;
                 }
+                if(pass==0 && i==161){
+                    if(!exit.CanKick || tr.InverseTransformPoint(body.transform.position).z>2.85f)throw new Exception("Exit unreachable or missing");
+                    Ray(exit.transform.position);
+                    Shot("ExitClosed",cam,cam.transform.position,forward);
+                    crawl.enabled=false;
+                    exit.Interact();
+                    time=Time.time+1;
+                    while(Time.time<time)yield return null;
+                    crawl.enabled=true;
+                    if(!exit.Open || exit.GetComponent<Collider>().enabled)throw new Exception("Kick failed");
+                }
                 if(i==142){
                     crawl.SetLow(false);
                     Debug.Log("VENT inside "+tr.InverseTransformPoint(body.transform.position)+" low="+crawl.Low);
@@ -97,8 +114,10 @@ public static class VentCheck
             crawl.SetLow(false);
             Debug.Log("VENT exit "+pass+" "+local+" low="+crawl.Low);
             if((pass==0?local.z<4:local.z>0)||crawl.Low)throw new Exception("Blocked exit");
-            if(pass==0) crawl.SetLow(true);
+            if(pass==0){Shot("HallExit",cam,tr.TransformPoint(0,.72f,5.2f),tr.TransformPoint(0,.4f,2.9f)-tr.TransformPoint(0,.72f,5.2f));crawl.SetLow(true);}
         }
         yield return null;
     }
 }
+
+

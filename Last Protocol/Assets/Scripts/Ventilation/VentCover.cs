@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
 
@@ -16,7 +16,7 @@ public sealed class VentCover : MonoBehaviour, IInteractable
     PlayerCameraBobbing bob;
     PauseMenu pause;
     Transform plate;
-    TMP_Text hint;
+    TMP_Text hint; bool escaped;
     Vector3 home;
     Quaternion rotation;
     float field,zoom;
@@ -24,7 +24,8 @@ public sealed class VentCover : MonoBehaviour, IInteractable
     int count;
     Vector3 toolPosition;
     Quaternion toolRotation;
-    bool Equipped => InventoryManager.Instance.slots[InventoryManager.Instance.SelectedSlot].item==screwdriver;
+    bool HasTool => System.Array.Exists(InventoryManager.Instance.slots,s=>s.item==screwdriver);
+    public string ToolHint => HasTool ? null : "Нужна отвёртка";
 
     void Start()
     {
@@ -32,6 +33,18 @@ public sealed class VentCover : MonoBehaviour, IInteractable
         bob=player.GetComponent<PlayerCameraBobbing>();
         pause=FindAnyObjectByType<PauseMenu>();
         plate=screws[0].parent;
+        VentExit.Install(this,plate);
+        foreach(var screw in screws)
+        {
+            var stem=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(stem.GetComponent<Collider>());
+            stem.name="Thread";
+            stem.transform.SetParent(screw,false);
+            stem.transform.localPosition=Vector3.forward*.04f;
+            stem.transform.localRotation=Quaternion.Euler(90,0,0);
+            stem.transform.localScale=new Vector3(.023f,.04f,.023f);
+            stem.GetComponent<Renderer>().sharedMaterial=screw.GetComponentInChildren<Renderer>().sharedMaterial;
+        }
         toolPosition=tool.position;
         toolRotation=tool.rotation;
         var canvas=new GameObject("Ventilation hints",typeof(Canvas),typeof(UnityEngine.UI.CanvasScaler));
@@ -41,16 +54,29 @@ public sealed class VentCover : MonoBehaviour, IInteractable
         var scaler=canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
         scaler.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1920,1080);
-        var strip=DeckUI.Panel(canvas.transform,"Hint",0,-52,980,56,UITheme.Alpha(UITheme.Main.background,.91f));
-        strip.anchorMin=strip.anchorMax=new Vector2(.5f,1);
-        strip.anchoredPosition=Vector2.down*52;
-        hint=DeckUI.Label(strip,"",0,0,960,54,24,UITheme.Main.mint);
-        hint.font=UITheme.Main.Numbers;
+        var strip=DeckUI.Box(canvas.transform,"Hint",0,0,420,48);
+        strip.anchorMin=strip.anchorMax=strip.pivot=Vector2.one;
+        strip.anchoredPosition=new Vector2(-32,-32);
+        var accent=DeckUI.Panel(strip,"Accent",0,0,5,48,new Color32(158,220,201,255));
+        accent.anchorMin=accent.anchorMax=accent.pivot=new Vector2(0,.5f);
+        hint=DeckUI.Label(strip,"",22,0,398,48,24,new Color32(147,213,192,255),TextAlignmentOptions.Left);
+        var rect=hint.rectTransform;
+        rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,.5f);
+        hint.fontStyle=FontStyles.Bold;
+    }
+
+    void ShowHint(string message)
+    {
+        if(hint.text==message) return;
+        hint.text=message;
+        float width=Mathf.Ceil(hint.preferredWidth)+2;
+        hint.rectTransform.sizeDelta=new Vector2(width,48);
+        ((RectTransform)hint.transform.parent).sizeDelta=new Vector2(width+22,48);
     }
 
     public void Interact()
     {
-        if(Removed || Inspecting || !Equipped) return;
+        if(Removed || Inspecting || !HasTool) return;
         Inspecting=true;
         home=eye.transform.localPosition;
         rotation=eye.transform.localRotation;
@@ -72,21 +98,20 @@ public sealed class VentCover : MonoBehaviour, IInteractable
 
     void LateUpdate()
     {
-        var pos=transform.InverseTransformPoint(player.transform.position);
-        bool visible=Time.timeScale>0 && !SceneFade.Waking && !FlightTerminal.Active && pos.z<3.6f;
-        hint.transform.parent.gameObject.SetActive(visible);
+        if(Removed && transform.parent.InverseTransformPoint(player.transform.position).z>3.64f) escaped=true;
+        bool visible=Time.timeScale>0 && !SceneFade.Waking && !FlightTerminal.Active && !escaped;
+        hint.transform.parent.gameObject.SetActive(visible && !(Removed && Inspecting));
         if(!visible) return;
         if(!Inspecting)
         {
             // The inventory's Q action deletes the item. Keep the escape route possible.
-            if(!Removed && !tool && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.item==screwdriver))
+            if(!Removed && !tool && !HasTool)
                 tool=Instantiate(screwdriver.worldPrefab,toolPosition,toolRotation).transform;
-            hint.text=Removed ? "Удерживайте Ctrl и двигайтесь вперёд, чтобы проползти в холл" :
-                tool ? (cabinet.IsOpen ? "E   Подберите отвёртку в щитке" : "E   Откройте щиток у двери и возьмите отвёртку") :
-                Equipped ? "E   Осмотрите нижнюю решётку у капсул" : "Выберите отвёртку в инвентаре";
+            ShowHint("Выберитесь из комнаты");
             return;
         }
-        hint.text="Удерживайте ЛКМ на винте     /     Esc — отойти";
+        if(Removed) return;
+        ShowHint("ЛКМ — винт   /   Esc — отойти");
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true){ Leave(); return; }
         zoom=Mathf.Min(1,zoom+Time.deltaTime*2.5f);
         float k=Mathf.SmoothStep(0,1,zoom);
@@ -110,14 +135,39 @@ public sealed class VentCover : MonoBehaviour, IInteractable
     void Turn(int i,float dt)
     {
         if(!Inspecting || turns[i]>=1) return;
-        turns[i]=Mathf.Min(1,turns[i]+dt/.65f);
-        screws[i].localRotation=Quaternion.Euler(0,0,turns[i]*540);
-        if(turns[i]<1) return;
-        screws[i].gameObject.SetActive(false);
+        turns[i]=Mathf.Min(1,turns[i]+dt/.82f);
+        var screw=screws[i];
+        float u=turns[i];
+        screw.localRotation=Quaternion.Euler(0,0,-720*u);
+        var pos=screw.localPosition;
+        pos.z=-.056f-.072f*u;
+        screw.localPosition=pos;
+        if(u<1) return;
+        StartCoroutine(DropScrew(screw));
         if(++count!=4) return;
-        plate.gameObject.SetActive(false);
-        GetComponent<BoxCollider>().enabled=false;
         Removed=true;
+        GetComponent<BoxCollider>().enabled=false;
+        StartCoroutine(Release());
+    }
+
+    System.Collections.IEnumerator DropScrew(Transform screw)
+    {
+        screw.SetParent(transform,true);
+        var origin=screw.position;
+        float distance=origin.y-transform.position.y+.49f;
+        for(float t=0;4.905f*t*t<distance;t+=Time.deltaTime)
+        {
+            screw.position=origin-transform.forward*(.48f*t)-Vector3.up*(4.905f*t*t);
+            screw.Rotate(400*Time.deltaTime,0,-540*Time.deltaTime);
+            yield return null;
+        }
+        screw.gameObject.SetActive(false);
+    }
+
+    System.Collections.IEnumerator Release()
+    {
+        yield return new WaitForSeconds(.16f);
+        yield return VentExit.Fall(plate,false);
         Leave();
     }
 }

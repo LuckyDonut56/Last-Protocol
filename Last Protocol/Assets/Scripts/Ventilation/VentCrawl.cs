@@ -1,7 +1,7 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Only installed on the player in the ventilation prototype.
+
 [DefaultExecutionOrder(-10)]
 public sealed class VentCrawl : MonoBehaviour
 {
@@ -56,3 +56,4 @@ public sealed class VentCrawl : MonoBehaviour
         Low=request;
     }
 }
+
