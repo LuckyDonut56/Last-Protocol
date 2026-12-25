@@ -372,7 +372,7 @@ MonoBehaviour:
   passwordInput: {fileID: 1073794219}
   statusText: {fileID: 523101199}
   playerController: {fileID: 642059579}
-  correctPassword: 2171
+  correctPassword: "0711"
 --- !u!224 &41889212
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2747,7 +2747,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041C\u0438\u043B\u0435 \u0441\u0435\u0433\u043E\u0434\u043D\u044F 7!\n07.11.2178\n"
+  m_text: "\u041C\u0438\u043B\u0435 \u0441\u0435\u0433\u043E\u0434\u043D\u044F 7!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -10243,6 +10243,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.066378
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.37
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.100946
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.589101
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7647287
+      objectReference: {fileID: 0}
+    - target: {fileID: 1809955520939206528, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.2407489
+      objectReference: {fileID: 0}
     - target: {fileID: -8880698536992543636, guid: da6fd3fd64d5d894aa0d122d7c395fb1, type: 3}
       propertyPath: m_Range
       value: 10

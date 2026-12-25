@@ -9,11 +9,10 @@ public class TabletInteraction : MonoBehaviour
     [SerializeField] TMP_InputField passwordInput;
     [SerializeField] TMP_Text statusText;
     [SerializeField] PlayerController playerController;
-    [SerializeField] string correctPassword = "2171";
+    [SerializeField] string correctPassword = "0711";
     public bool IsOpen { get; private set; }
     bool unlocked;
     bool restoreInventory;
-    const string Hint = "Hint: Her year of birth";
 
     readonly Graphic[] dots = new Graphic[4];
     RectTransform keypad;
@@ -203,7 +202,7 @@ public class TabletInteraction : MonoBehaviour
 
         statusText.color = UITheme.Main.warning;
         CheckDigits("");
-        statusText.text = "Incorrect PIN\n" + Hint;
+        statusText.text = "Incorrect PIN";
         passwordInput.SetTextWithoutNotify("");
         passwordInput.ActivateInputField();
     }
