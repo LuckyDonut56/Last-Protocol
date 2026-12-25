@@ -33,7 +33,7 @@ public class InventoryManager : MonoBehaviour
     private void Update()
     {
         var keys = Keyboard.current;
-        if (SceneFade.Waking || keys == null || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked) return;
+        if (keys == null || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked) return;
         for (int i = 0; i < slots.Length && i < 9; i++)
             if (keys[Key.Digit1 + i].wasPressedThisFrame)
                 SelectSlot(i);

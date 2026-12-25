@@ -106,7 +106,7 @@ public sealed class VentCover : MonoBehaviour, IInteractable
     void LateUpdate()
     {
         if(Removed && transform.parent.InverseTransformPoint(player.transform.position).z>3.64f) escaped=true;
-        bool visible=Time.timeScale>0 && !SceneFade.Waking && !FlightTerminal.Active && !escaped;
+        bool visible=Time.timeScale>0 && !FlightTerminal.Active && !escaped;
         hint.transform.parent.gameObject.SetActive(visible && !(Removed && Inspecting));
         if(!visible) return;
         if(!Inspecting)

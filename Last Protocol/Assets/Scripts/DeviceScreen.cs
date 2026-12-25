@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 // Display planes in Sirnik mesh space, measured in metres before FBX scale conversion.
@@ -12,8 +13,8 @@ public sealed class DeviceScreen
     Collider tabletCollider;
     bool colliderEnabled;
     Camera eye;
-    UniversalAdditionalCameraData cameraData;
-    bool postProcessing;
+    ChromaticAberration aberration;
+    float previousIntensity;
     PlayerCameraBobbing bob;
     Canvas hud;
     bool bobEnabled, hudEnabled;
@@ -45,9 +46,17 @@ public sealed class DeviceScreen
     public void Focus(PlayerController player)
     {
         eye = player.GetComponentInChildren<Camera>();
-        cameraData = eye.GetComponent<UniversalAdditionalCameraData>();
-        postProcessing = cameraData && cameraData.renderPostProcessing;
-        if (cameraData) cameraData.renderPostProcessing = false;
+        foreach (var volume in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
+        {
+            if (!volume.isActiveAndEnabled || !volume.isGlobal || !volume.sharedProfile ||
+                !volume.sharedProfile.Has<ChromaticAberration>()) continue;
+            // Use the runtime instance so the saved scene profile stays intact.
+            if (!volume.profile.TryGet(out ChromaticAberration effect) || !effect.active) continue;
+            aberration = effect;
+            previousIntensity = effect.intensity.value;
+            effect.intensity.value = 0f;
+            break;
+        }
         rect.GetComponent<Canvas>().worldCamera = eye;
         home = eye.transform.localPosition;
         rotation = eye.transform.localRotation;
@@ -120,6 +129,8 @@ public sealed class DeviceScreen
 
     public void Restore()
     {
+        if (aberration) aberration.intensity.value = previousIntensity;
+        aberration = null;
         if (!eye) return;
         if (handheld)
         {
@@ -128,7 +139,6 @@ public sealed class DeviceScreen
         eye.transform.SetLocalPositionAndRotation(home,rotation);
         eye.fieldOfView = fov;
         eye.nearClipPlane = near;
-        if (cameraData) cameraData.renderPostProcessing = postProcessing;
         if (bob) bob.enabled = bobEnabled;
         if (hud) hud.enabled = hudEnabled;
         eye = null;

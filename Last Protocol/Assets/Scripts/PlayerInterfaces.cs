@@ -57,7 +57,7 @@ public class PlayerInterfaces : MonoBehaviour
     void LateUpdate()
     {
         bool showGoal = Time.timeScale>0 || (tablet && tablet.IsOpen && !tablet.IsUnlocked);
-        string goal = flight && !FlightTerminal.Active && !SceneFade.Waking && showGoal
+        string goal = flight && !FlightTerminal.Active && showGoal
             ? flight.Objective : null;
         objective.gameObject.SetActive(goal!=null);
         if(goal!=null) objectiveLabel.text=goal;
@@ -66,7 +66,7 @@ public class PlayerInterfaces : MonoBehaviour
     void Update()
     {
         var eye = playerCamera.transform;
-        if (SceneFade.Waking || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
+        if (Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
             !Physics.Raycast(eye.position, eye.forward, out var hit, interactDistance))
         {
             Clear();

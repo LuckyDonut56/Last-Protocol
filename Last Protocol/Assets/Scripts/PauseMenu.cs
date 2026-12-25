@@ -43,7 +43,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (SceneFade.Waking || pausePanel == null || Keyboard.current == null ||
+        if (pausePanel == null || Keyboard.current == null ||
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 

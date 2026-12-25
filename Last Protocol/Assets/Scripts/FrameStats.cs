@@ -7,7 +7,7 @@ public sealed class FrameStats : MonoBehaviour
     float elapsed, longest;
     void Update()
     {
-        if (SceneFade.Waking || Time.timeScale == 0 || !Application.isFocused)
+        if (Time.timeScale == 0 || !Application.isFocused)
         {
             frames = 0;
             elapsed = longest = 0;

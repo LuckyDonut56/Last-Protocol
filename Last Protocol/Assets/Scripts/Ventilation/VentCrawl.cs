@@ -28,7 +28,7 @@ public sealed class VentCrawl : MonoBehaviour
 
     void Update()
     {
-        if (!player.enabled || SceneFade.Waking || Time.timeScale==0 || Keyboard.current==null) return;
+        if (!player.enabled || Time.timeScale==0 || Keyboard.current==null) return;
         if (!body.isGrounded) return;
         SetLow(Keyboard.current.ctrlKey.isPressed);
     }

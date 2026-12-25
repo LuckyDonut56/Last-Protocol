@@ -33,7 +33,7 @@ public static class VentCheck
         RenderTexture.active=null;c.enabled=false;
     }
     static IEnumerator Check(){
-        while(SceneFade.Waking)yield return null;
+        yield return null;
         var gate=UnityEngine.Object.FindAnyObjectByType<VentCover>();
         var tr=gate.transform.parent; var forward=tr.forward;
         var p=gate.player;var cam=p.GetComponentInChildren<Camera>();
