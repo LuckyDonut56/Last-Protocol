@@ -20,6 +20,33 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
     string input="", draft="", note="";
     AudioSource sound;
     AudioClip click, accept, error, ping;
+    bool requested;
+    static readonly string CertificateDigits = TabletInteraction.CertificateNumber.Replace("-","");
+    public void Discover() => requested=true;
+
+    public TabletUse CarriedTablet
+    {
+        get
+        {
+            var inventory = InventoryManager.Instance;
+            if (inventory)
+                foreach (var slot in inventory.slots)
+                    if (slot.item && slot.item.tablet)
+                        return slot.item.tablet;
+            return null;
+        }
+    }
+
+    public string Objective
+    {
+        get
+        {
+            var tablet=CarriedTablet;
+            if (!tablet) return requested ? "Найдите служебный планшет" : null;
+            if (!tablet.HasCertificate) return "Разблокируйте планшет";
+            return connected ? null : "Введите код сертификата на терминале";
+        }
+    }
 
     void Awake()
     {
@@ -52,20 +79,18 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         view=new DeviceScreen(display.screen.GetComponent<Canvas>(),transform,false);
         display.Show("","Нажмите E для подключения.");
         display.Refresh("","",default);
+        display.SetLock(true);
     }
 
     bool connected;
     public void Interact()
     {
+        Discover();
         if(Active || Keyboard.current==null) return;
         player=FindAnyObjectByType<PlayerController>();
         if(!player) return;
         view.Focus(player);
-        if(!connected)
-        {
-            connected=true;
-            display.Show("","Соединение установлено.\n\nПользователь      Техперсонал\nУровень доступа   01\n\nВведите help или нажмите F1.");
-        }
+        if(!connected) display.SetLock(true);
         Active=this;
         player.enabled=false;
         Cursor.lockState=CursorLockMode.None;
@@ -84,6 +109,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         Active=null;
         keyboard.onTextInput-=Type;
         view.Restore();
+        display.SetLock(!connected);
         display.Refresh("","",default);
         if(player) player.enabled=true;
     }
@@ -97,6 +123,14 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
 
     void Type(char c)
     {
+        if(!connected)
+        {
+            if(c<'0' || c>'9' || input.Length>=8) return;
+            input+=c;
+            sound.PlayOneShot(click,.48f);
+            display.SetLock(true,input);
+            return;
+        }
         if(input.Length>=40 || c<32) return;
         if(c>126) { note="Переключитесь на английскую раскладку."; return; }
         input+=char.ToLowerInvariant(c);
@@ -104,8 +138,32 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         sound.PlayOneShot(click,.48f);
     }
 
+    void SubmitCertificate()
+    {
+        var tablet=CarriedTablet;
+        bool valid=input==CertificateDigits && tablet && tablet.HasCertificate;
+        input="";
+        if(!valid)
+        {
+            display.SetLock(true,"",!tablet ? "Найдите служебный планшет" :
+                !tablet.HasCertificate ? "Разблокируйте планшет" : "Неверный код. Попробуйте ещё раз.");
+            sound.PlayOneShot(error);
+            return;
+        }
+        connected=true;
+        display.SetLock(false);
+        display.Show("","Соединение установлено.\n\nСертификат капитана подтверждён.\n\nВведите help или нажмите F1.");
+        sound.PlayOneShot(accept);
+    }
+
     void Update()
     {
+        if(connected && CarriedTablet?.HasCertificate!=true)
+        {
+            connected=false;
+            Close();
+            display.SetLock(true);
+        }
         bool finished=belt.Done;
         int hull=belt.Hull;
         belt.Tick(Time.deltaTime);
@@ -122,6 +180,20 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
             return;
         }
         view.Tick();
+        if(!connected)
+        {
+            if(keyboard.backspaceKey.wasPressedThisFrame && input.Length>0)
+            {
+                input=input.Substring(0,input.Length-1);
+                display.SetLock(true,input);
+            }
+            if(keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+            {
+                enterHeld=true;
+                SubmitCertificate();
+            }
+            return;
+        }
         if(keyboard.f1Key.wasPressedThisFrame || (keyboard.backspaceKey.wasPressedThisFrame && input.Length==0))
         {
             note="";

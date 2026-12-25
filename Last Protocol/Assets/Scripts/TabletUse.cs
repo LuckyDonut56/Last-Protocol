@@ -9,6 +9,7 @@ public class TabletUse : MonoBehaviour, IInteractable
     Canvas screen;
     Camera eye;
     bool carried;
+    public bool HasCertificate => carried && tabletWindow.IsUnlocked;
     Quaternion flat;
 
     void Start()

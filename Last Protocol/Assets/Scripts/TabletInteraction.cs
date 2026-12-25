@@ -9,8 +9,10 @@ public class TabletInteraction : MonoBehaviour
     [SerializeField] TMP_Text statusText;
     [SerializeField] PlayerController playerController;
     const string TabletPin = "0711";
+    public const string CertificateNumber = "0748-3921";
     public bool IsOpen { get; private set; }
     bool unlocked;
+    public bool IsUnlocked => unlocked;
     bool restoreInventory;
 
     readonly Graphic[] dots = new Graphic[4];
@@ -287,7 +289,7 @@ public class TabletInteraction : MonoBehaviour
         Draw(seal,TabletInk.Shape.Seal,0,0,736,298);
         DeckUI.Label(seal,"ПЕРСОНАЛЬНЫЙ СЕРТИФИКАТ",-85,102,500,45,21,accent,TextAlignmentOptions.Left);
         Heading(seal,"Сертификат действителен",-36,32,496,27);
-        DeckUI.Label(seal,"0748-3921",-184,-112,300,44,24,TextColor,TextAlignmentOptions.Left);
+        DeckUI.Label(seal,CertificateNumber,-184,-112,300,44,24,TextColor,TextAlignmentOptions.Left);
         Heading(auth,"Права доступа",0,-173,736,33);
         Body(auth,"Сертификат открывает рабочие функции терминала.",-261);
         DeckUI.Panel(auth,"Rule",0,-305,736,2,Rule);

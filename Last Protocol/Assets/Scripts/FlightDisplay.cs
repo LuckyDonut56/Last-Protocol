@@ -16,6 +16,8 @@ public sealed class FlightDisplay
     readonly Row[] rows;
     readonly FlightBelt belt;
     public readonly GameObject screen;
+    readonly RectTransform lockScreen;
+    readonly TMP_Text code, codeHint;
 
     class Row
     {
@@ -96,6 +98,19 @@ public sealed class FlightDisplay
             bars[i] = Box(root,x,-449,220,13,green);
             if(i<2) Box(root,x+129,-380,2,168,theme.disabled);
         }
+        lockScreen = DeckUI.ScreenPanel(screen.transform,theme.background);
+        Text(lockScreen,"Требуется сертификат доступа",0,90,1740,58,green);
+        code = Text(lockScreen,"",0,-25,1200,64,theme.paper);
+        codeHint = Text(lockScreen,"",0,-144,1740,34,theme.muted);
+    }
+
+    public void SetLock(bool locked,string digits="",string error="")
+    {
+        root.gameObject.SetActive(!locked);
+        lockScreen.gameObject.SetActive(locked);
+        code.text = digits.PadRight(8,'_').Insert(4,"-");
+        codeHint.color = red;
+        codeHint.text = error;
     }
 
     static RectTransform Circle(Transform parent,float size,Color color)

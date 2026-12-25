@@ -12,6 +12,10 @@ public class PlayerInterfaces : MonoBehaviour
     GameObject hint;
     TMP_Text toolHint, actionLabel;
     WirePuzzle puzzle;
+    FlightTerminal flight;
+    TabletInteraction tablet;
+    RectTransform objective;
+    TMP_Text objectiveLabel;
 
     void Start()
     {
@@ -39,6 +43,24 @@ public class PlayerInterfaces : MonoBehaviour
         hint.SetActive(false);
         toolHint = DeckUI.Label(hud.transform,"",0,-72,440,50,t.smallSize,t.mint);
         toolHint.gameObject.SetActive(false);
+        flight = FindAnyObjectByType<FlightTerminal>();
+        tablet = FindAnyObjectByType<TabletInteraction>();
+        objective = DeckUI.Box(hud.transform,"Access objective",0,0,660,48);
+        objective.anchorMin = objective.anchorMax = objective.pivot = Vector2.up;
+        objective.anchoredPosition = new Vector2(32,-32);
+        DeckUI.Panel(objective,"Accent",-327,0,5,48,new Color32(158,220,201,255));
+        objectiveLabel = DeckUI.Label(objective,"",11,0,638,48,24,new Color32(147,213,192,255),TextAlignmentOptions.Left);
+        objectiveLabel.fontStyle = FontStyles.Bold;
+        objective.gameObject.SetActive(false);
+    }
+
+    void LateUpdate()
+    {
+        bool showGoal = Time.timeScale>0 || (tablet && tablet.IsOpen && !tablet.IsUnlocked);
+        string goal = flight && !FlightTerminal.Active && !SceneFade.Waking && showGoal
+            ? flight.Objective : null;
+        objective.gameObject.SetActive(goal!=null);
+        if(goal!=null) objectiveLabel.text=goal;
     }
 
     void Update()
@@ -76,6 +98,7 @@ public class PlayerInterfaces : MonoBehaviour
         };
 
         string message = target is VentCover vent ? vent.ToolHint : null;
+        if (target is FlightTerminal terminal) terminal.Discover();
         if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
             message = "Инвентарь заполнен";
         hint.SetActive(message == null);
