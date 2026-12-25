@@ -47,6 +47,11 @@ public class InventoryManager : MonoBehaviour
 
         if (keys.qKey.wasPressedThisFrame)
             RemoveSelectedItem();
+        else if (Mouse.current?.leftButton.wasPressedThisFrame == true)
+        {
+            var item = slots[selectedSlot].item;
+            if (item && item.tablet) item.tablet.OpenCarried();
+        }
     }
 
     public bool AddItem(ItemData item)
@@ -101,6 +106,8 @@ public class InventoryManager : MonoBehaviour
 
     public void RemoveSelectedItem()
     {
+        var item = slots[selectedSlot].item;
+        if (item && item.tablet && !item.tablet.TryDrop()) return;
         slots[selectedSlot].Clear();
         EquipSelectedItem();
     }

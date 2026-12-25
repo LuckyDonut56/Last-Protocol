@@ -61,11 +61,13 @@ public class PlayerInterfaces : MonoBehaviour
         if (focus != target)
         {
             focus = target;
-            actionLabel.text = target is VentExit ? "Выбить" : "INTERACT";
+            actionLabel.text = target is VentExit ? "Выбить" : target is TabletUse ? "Взять" : "INTERACT";
             outline.SetTarget(target);
         }
 
         string message = target is VentCover vent ? vent.ToolHint : null;
+        if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
+            message = "Инвентарь заполнен";
         hint.SetActive(message == null);
         toolHint.gameObject.SetActive(message != null);
         if (message != null) toolHint.text = message;

@@ -83,6 +83,7 @@ public class HotbarUI : MonoBehaviour
             selected = next;
             var item = inventory.slots[selected].item;
             caption.text = item ? item.itemName : "";
+            if (item && item.tablet) caption.text += "   ЛКМ — открыть   Q — положить";
         }
         for (int i=0; i<icons.Length; i++)
         {

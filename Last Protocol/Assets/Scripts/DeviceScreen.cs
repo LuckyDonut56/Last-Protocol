@@ -71,12 +71,27 @@ public sealed class DeviceScreen
         if (hud) hud.enabled = false;
     }
 
+    public void BeginStow()
+    {
+        restPosition = handheld.position;
+        restRotation = handheld.rotation;
+        progress = 0;
+    }
+
     public bool MoveTablet(bool lowering)
     {
-        progress = Mathf.MoveTowards(progress,lowering ? 0 : 1,
-            Time.unscaledDeltaTime / (lowering ? .38f : .52f));
+        progress = Mathf.MoveTowards(progress,1,
+            Time.unscaledDeltaTime / (lowering ? .34f : .52f));
         float t = Mathf.SmoothStep(0,1,progress);
         var camera = eye.transform;
+        if (lowering)
+        {
+            var pocket = camera.TransformPoint(.13f,-.48f,.14f);
+            var tilt = camera.rotation * Quaternion.Euler(26,-12,-18) * Quaternion.Inverse(rect.localRotation);
+            handheld.SetPositionAndRotation(Vector3.Lerp(restPosition,pocket,t),
+                Quaternion.Slerp(restRotation,tilt,t));
+            return progress == 1;
+        }
         float distance = Mathf.Max(.25f,.206f / eye.aspect) /
             (1.72f * Mathf.Tan(eye.fieldOfView * .5f * Mathf.Deg2Rad));
         var held = camera.TransformPoint(0,-.005f,distance + .006f);
@@ -85,7 +100,7 @@ public sealed class DeviceScreen
         var arc = Vector3.up * (.13f * Mathf.Sin(t * Mathf.PI));
         handheld.SetPositionAndRotation(Vector3.Lerp(restPosition,held,t) + arc,
             Quaternion.Slerp(restRotation,facing,Mathf.SmoothStep(0,1,t)));
-        return lowering ? progress == 0 : progress == 1;
+        return progress == 1;
     }
 
     public void Tick()
@@ -108,7 +123,6 @@ public sealed class DeviceScreen
         if (!eye) return;
         if (handheld)
         {
-            handheld.SetPositionAndRotation(restPosition,restRotation);
             if (tabletCollider) tabletCollider.enabled = colliderEnabled;
         }
         eye.transform.SetLocalPositionAndRotation(home,rotation);
