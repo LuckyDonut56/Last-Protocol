@@ -31,7 +31,10 @@ public class PlayerInterfaces : MonoBehaviour
         var row = DeckUI.Panel(hud.transform,"Interaction",0,-72,226,50,UITheme.Alpha(t.background,.86f));
         DeckUI.Panel(row,"Key",-81,0,64,50,t.mint);
         DeckUI.Label(row,"[E]",-81,0,64,50,t.smallSize,t.ink).font = t.Numbers;
-        actionLabel = DeckUI.Label(row,"INTERACT",32,0,162,50,t.smallSize,t.paper);
+        actionLabel = DeckUI.Label(row,"",32,0,162,50,t.smallSize,t.paper);
+        actionLabel.enableAutoSizing = true;
+        actionLabel.fontSizeMin = 16;
+        actionLabel.fontSizeMax = t.smallSize;
         hint = row.gameObject;
         hint.SetActive(false);
         toolHint = DeckUI.Label(hud.transform,"",0,-72,440,50,t.smallSize,t.mint);
@@ -61,9 +64,16 @@ public class PlayerInterfaces : MonoBehaviour
         if (focus != target)
         {
             focus = target;
-            actionLabel.text = target is VentExit ? "Выбить" : target is TabletUse ? "Взять" : "INTERACT";
             outline.SetTarget(target);
         }
+        actionLabel.text = target switch
+        {
+            VentExit => "Выбить",
+            TabletUse or ItemPickup => "Взять",
+            PanelDoorOpener door => door.IsOpen ? "Закрыть" : "Открыть",
+            Photo or VentCover => "Осмотреть",
+            _ => "Открыть"
+        };
 
         string message = target is VentCover vent ? vent.ToolHint : null;
         if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))

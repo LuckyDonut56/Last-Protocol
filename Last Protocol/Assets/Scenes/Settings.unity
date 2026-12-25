@@ -176,9 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'SYSTEM
-
-    SETTINGS'
+  m_text: НАСТРОЙКИ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -390,7 +388,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LIRA   /   SHIP SYSTEMS
+  m_text: ЛИРА   /   БОРТОВЫЕ СИСТЕМЫ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -924,7 +922,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: MENU MUSIC
+  m_text: МУЗЫКА МЕНЮ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -1509,7 +1507,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BACK TO MAIN MENU
+  m_text: В ГЛАВНОЕ МЕНЮ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}

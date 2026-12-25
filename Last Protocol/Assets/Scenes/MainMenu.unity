@@ -539,7 +539,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LIRA   /   SHIP SYSTEMS
+  m_text: ЛИРА   /   БОРТОВЫЕ СИСТЕМЫ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -799,7 +799,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: START GAME
+  m_text: НАЧАТЬ ИГРУ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -952,7 +952,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NO
+  m_text: НЕТ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -1589,7 +1589,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SETTINGS
+  m_text: НАСТРОЙКИ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -1726,7 +1726,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: EXIT LAST PROTOCOL?
+  m_text: ВЫЙТИ ИЗ ИГРЫ?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -2098,7 +2098,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: EXIT
+  m_text: ВЫХОД
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -2569,7 +2569,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: YES
+  m_text: ДА
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}

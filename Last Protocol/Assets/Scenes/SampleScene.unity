@@ -3751,7 +3751,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ACCESS GRANTED
+  m_text: ДОСТУП РАЗРЕШЁН
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -8569,7 +8569,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Captain
+  m_text: Капитан
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -9493,7 +9493,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PIN  /  4 digits
+  m_text: ПИН-код  /  4 цифры
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -12538,7 +12538,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RESUME GAME
+  m_text: ПРОДОЛЖИТЬ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
@@ -12900,7 +12900,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PAUSED
+  m_text: ПАУЗА
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
   m_sharedMaterial: {fileID: 2054276585882894193, guid: e7d007dfadf583d48a73e8cb6d829235, type: 2}
@@ -14570,9 +14570,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'MAIN MENU
-
-'
+  m_text: ГЛАВНОЕ МЕНЮ
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}
   m_sharedMaterial: {fileID: 645566765358414938, guid: 4cbac285e02ae4d41a53cdb216fc4214, type: 2}

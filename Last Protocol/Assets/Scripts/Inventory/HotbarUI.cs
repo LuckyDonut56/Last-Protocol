@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -48,6 +48,7 @@ public class HotbarUI : MonoBehaviour
         }
     }
     TMP_Text caption;
+    RectTransform tabletHint;
     ItemData[] shown;
     int selected = -1;
 
@@ -73,6 +74,15 @@ public class HotbarUI : MonoBehaviour
             icons[i] = icon;
         }
         caption = DeckUI.Label(root,"",0,74,650,40,t.smallSize,DeckUI.Paper);
+        var canvas = GetComponentInParent<Canvas>().rootCanvas;
+        tabletHint = DeckUI.Box(canvas.transform,"Tablet controls",0,0,258,84);
+        tabletHint.anchorMin = tabletHint.anchorMax = tabletHint.pivot = Vector2.right;
+        tabletHint.anchoredPosition = new Vector2(-32,32);
+        DeckUI.Panel(tabletHint,"Accent",-126,0,5,84,new Color32(158,220,201,255));
+        var controls = DeckUI.Label(tabletHint,"ЛКМ — открыть\nQ — положить",11,0,236,84,24,
+            new Color32(147,213,192,255),TextAlignmentOptions.Left);
+        controls.fontStyle = FontStyles.Bold;
+        tabletHint.gameObject.SetActive(false);
     }
 
     void Update()
@@ -83,8 +93,10 @@ public class HotbarUI : MonoBehaviour
             selected = next;
             var item = inventory.slots[selected].item;
             caption.text = item ? item.itemName : "";
-            if (item && item.tablet) caption.text += "   ЛКМ — открыть   Q — положить";
         }
+        var equipped = inventory.slots[next].item;
+        bool showHint = equipped && equipped.tablet && inventory.enabled && Time.timeScale > 0;
+        if (tabletHint.gameObject.activeSelf != showHint) tabletHint.gameObject.SetActive(showHint);
         for (int i=0; i<icons.Length; i++)
         {
             var item = inventory.slots[i].item;
@@ -98,3 +110,4 @@ public class HotbarUI : MonoBehaviour
         }
     }
 }
+

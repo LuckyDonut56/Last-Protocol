@@ -26,9 +26,11 @@ public class PauseMenu : MonoBehaviour
         DeckUI.StyleMenu(pausePanel.transform);
         pausePanel.GetComponent<UnityEngine.UI.Image>().color = UITheme.Alpha(UITheme.Main.background,UITheme.Main.pauseOpacity);
         var back = pausePanel.transform.Find("MainMenuButton").GetComponent<RectTransform>();
+        pausePanel.transform.Find("ResumeButton").GetComponentInChildren<TMPro.TMP_Text>(true).text = "ПРОДОЛЖИТЬ";
+        back.GetComponentInChildren<TMPro.TMP_Text>(true).text = "ГЛАВНОЕ МЕНЮ";
         var settings = Instantiate(back,back.parent);
         settings.name = "SettingsButton";
-        settings.GetComponentInChildren<TMPro.TMP_Text>(true).text = "SETTINGS";
+        settings.GetComponentInChildren<TMPro.TMP_Text>(true).text = "НАСТРОЙКИ";
         back.anchoredPosition += Vector2.down * 90;
         var button = settings.GetComponent<UnityEngine.UI.Button>();
         button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();

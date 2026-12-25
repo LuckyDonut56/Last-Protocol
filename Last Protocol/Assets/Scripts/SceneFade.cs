@@ -40,7 +40,7 @@ public sealed class SceneFade : MonoBehaviour
     {
         hud = FindAnyObjectByType<HotbarUI>()?.GetComponentInParent<Canvas>();
         if (hud) hud.enabled = false;
-        DeckUI.Label(transform,"[ SPACE ]  SKIP",0,-Screen.height*.39f,Screen.width*.36f,Screen.height*.06f,
+        DeckUI.Label(transform,"[ ПРОБЕЛ ]  ПРОПУСТИТЬ",0,-Screen.height*.39f,Screen.width*.36f,Screen.height*.06f,
             Mathf.Max(14,Screen.height*.018f),DeckUI.Paper);
         var breath = gameObject.AddComponent<AudioSource>();
         breath.clip = Resources.Load<AudioClip>("Deck/Breath");

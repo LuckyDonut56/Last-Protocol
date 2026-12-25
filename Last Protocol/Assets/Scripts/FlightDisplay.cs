@@ -133,6 +133,8 @@ public sealed class FlightDisplay
     public void Show(string command,string message,bool scan=false)
     {
         title.text = "> "+command;
+        output.fontSize = command=="help" ? 36 : 28;
+        output.lineSpacing = command=="help" ? 22 : 0;
         output.text = message;
         table.gameObject.SetActive(scan);
     }

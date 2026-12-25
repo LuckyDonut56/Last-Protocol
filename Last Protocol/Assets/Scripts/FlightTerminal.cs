@@ -64,7 +64,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         if(!connected)
         {
             connected=true;
-            display.Show("","Соединение установлено.\n\nПользователь      Техперсонал\nУровень доступа   01\n\nВведите help или нажмите F1.\nИспользуйте английскую раскладку.");
+            display.Show("","Соединение установлено.\n\nПользователь      Техперсонал\nУровень доступа   01\n\nВведите help или нажмите F1.");
         }
         Active=this;
         player.enabled=false;
@@ -248,11 +248,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
                     "map        Схема палуб\n"+
                     "clear      Очистить экран\n"+
                     "back       Предыдущий экран\n"+
-                    "exit       Закрыть терминал\n\n"+
-                    "X — вправо, Y — вверх. Пример — shift -8 0\n"+
-                    "Манёвр — 1,5 с. Перезарядка — 4 с.\n"+
-                    "Tab — дополнение. Вверх и вниз — история.\n"+
-                    "Backspace на пустой строке — назад.");
+                    "exit       Закрыть терминал");
                 break;
             case "status":
                 display.Show(page,$"Корпус             {belt.Hull}%\nТопливо            {belt.Fuel} / 200\nЭнергия            {FlightBelt.Energy}%\nУправление         Ручное\nРеактор            Отключён\nЖизнеобеспечение   В норме");
