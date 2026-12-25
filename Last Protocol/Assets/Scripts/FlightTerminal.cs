@@ -13,9 +13,8 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
     string page = "help";
     FlightDisplay display;
     PlayerController player;
-    Camera eye;
+    DeviceScreen view;
     Keyboard keyboard;
-    float fov, opening;
     bool enterHeld;
     int index;
     string input="", draft="", note="";
@@ -47,25 +46,30 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         return clip;
     }
 
+    void Start()
+    {
+        display=new FlightDisplay(belt);
+        view=new DeviceScreen(display.screen.GetComponent<Canvas>(),transform,false);
+        display.Show("","Нажмите E для подключения.");
+        display.Refresh("","",default);
+    }
+
+    bool connected;
     public void Interact()
     {
         if(Active || Keyboard.current==null) return;
         player=FindAnyObjectByType<PlayerController>();
         if(!player) return;
-        eye=player.GetComponentInChildren<Camera>();
-        if(display==null)
+        view.Focus(player);
+        if(!connected)
         {
-            display=new FlightDisplay(belt);
+            connected=true;
             display.Show("","Соединение установлено.\n\nПользователь      Техперсонал\nУровень доступа   01\n\nВведите help или нажмите F1.\nИспользуйте английскую раскладку.");
         }
         Active=this;
         player.enabled=false;
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=false;
-        fov=eye.fieldOfView;
-        opening=0;
-        display.screen.SetActive(true);
-        display.group.alpha=0;
         keyboard=Keyboard.current;
         enterHeld=false;
         keyboard.onTextInput+=Type;
@@ -79,8 +83,8 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         if(Active!=this) return;
         Active=null;
         keyboard.onTextInput-=Type;
-        display.screen.SetActive(false);
-        if(eye) eye.fieldOfView=fov;
+        view.Restore();
+        display.Refresh("","",default);
         if(player) player.enabled=true;
     }
 
@@ -112,10 +116,12 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
             Navigate("scan");
             sound.PlayOneShot(accept);
         }
-        if(Active!=this) return;
-        opening=Mathf.Min(1,opening+Time.deltaTime*3);
-        eye.fieldOfView=Mathf.Lerp(fov,fov*.72f,opening);
-        display.group.alpha=Mathf.SmoothStep(0,1,opening);
+        if(Active!=this)
+        {
+            if(belt.Started && !belt.Done) display.Refresh("","",default);
+            return;
+        }
+        view.Tick();
         if(keyboard.f1Key.wasPressedThisFrame || (keyboard.backspaceKey.wasPressedThisFrame && input.Length==0))
         {
             note="";
@@ -268,5 +274,6 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         sound.PlayOneShot(error);
     }
 }
+
 
 

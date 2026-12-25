@@ -21,11 +21,27 @@ public class TabletInteraction : MonoBehaviour
     static readonly Color TextColor = new Color32(0,34,36,255);
     RectTransform card;
     TMP_Text header;
-    Canvas hud;
+    DeviceScreen view;
+    GraphicRaycaster raycaster;
+    bool lowering;
+
+    public void Mount(Transform device)
+    {
+        view = new DeviceScreen(GetComponent<Canvas>(),device,true);
+        raycaster = GetComponent<GraphicRaycaster>();
+        raycaster.enabled = false;
+        tabletPanel.SetActive(true);
+    }
+
+    void LateUpdate()
+    {
+        if (!IsOpen || !view.MoveTablet(lowering)) return;
+        if (lowering) FinishClose();
+        else raycaster.enabled = true;
+    }
 
     void Awake()
     {
-        hud = FindAnyObjectByType<HotbarUI>(FindObjectsInactive.Include)?.GetComponentInParent<Canvas>();
         var background = tabletPanel.GetComponent<Image>();
         if (background) background.color = Color.clear;
         foreach (Transform child in tabletPanel.transform)
@@ -141,14 +157,15 @@ public class TabletInteraction : MonoBehaviour
 
     public void OpenTablet()
     {
-        if (hud) hud.enabled = false;
+        if (IsOpen || view == null) return;
+        view.Focus(playerController);
+        lowering = false;
         IsOpen = true;
         var inventory = InventoryManager.Instance;
         restoreInventory = inventory && inventory.enabled;
         if (restoreInventory) inventory.enabled = false;
         Time.timeScale = 0f;
         playerController.enabled = false;
-        tabletPanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         if (unlocked) return;
@@ -202,18 +219,26 @@ public class TabletInteraction : MonoBehaviour
 
     void Update()
     {
-        if (IsOpen && !unlocked && !passwordInput.isFocused &&
+        if (IsOpen && !lowering && !unlocked && !passwordInput.isFocused &&
             UnityEngine.InputSystem.Mouse.current?.leftButton.wasReleasedThisFrame == true)
             passwordInput.ActivateInputField();
     }
 
     public void Close()
     {
-        if (hud) hud.enabled = true;
+        if (!IsOpen || lowering) return;
+        lowering = true;
+        raycaster.enabled = false;
+        passwordInput.DeactivateInputField();
+        if (!unlocked) CheckDigits("");
+    }
+
+    void FinishClose()
+    {
+        view.Restore();
         IsOpen = false;
         if (restoreInventory && InventoryManager.Instance)
             InventoryManager.Instance.enabled = true;
-        tabletPanel.SetActive(false);
         Time.timeScale = 1f;
         playerController.enabled = true;
         Cursor.lockState = CursorLockMode.Locked;

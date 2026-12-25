@@ -55,10 +55,13 @@ public sealed class VentCover : MonoBehaviour, IInteractable
         scaler.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1920,1080);
         var strip=DeckUI.Box(canvas.transform,"Hint",0,0,420,48);
-        strip.anchorMin=strip.anchorMax=strip.pivot=Vector2.one;
-        strip.anchoredPosition=new Vector2(-32,-32);
+        strip.anchorMin=strip.anchorMax=strip.pivot=new Vector2(0,1);
+        strip.anchoredPosition=new Vector2(32,-32);
         var accent=DeckUI.Panel(strip,"Accent",0,0,5,48,new Color32(158,220,201,255));
-        accent.anchorMin=accent.anchorMax=accent.pivot=new Vector2(0,.5f);
+        accent.anchorMin=Vector2.zero;
+        accent.anchorMax=Vector2.up;
+        accent.pivot=new Vector2(0,.5f);
+        accent.sizeDelta=new Vector2(5,0);
         hint=DeckUI.Label(strip,"",22,0,398,48,24,new Color32(147,213,192,255),TextAlignmentOptions.Left);
         var rect=hint.rectTransform;
         rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,.5f);
@@ -70,8 +73,12 @@ public sealed class VentCover : MonoBehaviour, IInteractable
         if(hint.text==message) return;
         hint.text=message;
         float width=Mathf.Ceil(hint.preferredWidth)+2;
-        hint.rectTransform.sizeDelta=new Vector2(width,48);
-        ((RectTransform)hint.transform.parent).sizeDelta=new Vector2(width+22,48);
+        float height=Inspecting ? 84 : 48;
+        hint.rectTransform.sizeDelta=new Vector2(width,height);
+        var strip=(RectTransform)hint.transform.parent;
+        strip.anchorMin=strip.anchorMax=strip.pivot=Inspecting ? Vector2.right : Vector2.up;
+        strip.anchoredPosition=Inspecting ? new Vector2(-32,32) : new Vector2(32,-32);
+        strip.sizeDelta=new Vector2(width+22,height);
     }
 
     public void Interact()
@@ -111,7 +118,7 @@ public sealed class VentCover : MonoBehaviour, IInteractable
             return;
         }
         if(Removed) return;
-        ShowHint("ЛКМ — винт   /   Esc — отойти");
+        ShowHint("ЛКМ — винт\nEsc — отойти");
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true){ Leave(); return; }
         zoom=Mathf.Min(1,zoom+Time.deltaTime*2.5f);
         float k=Mathf.SmoothStep(0,1,zoom);

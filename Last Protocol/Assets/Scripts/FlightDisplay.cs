@@ -15,7 +15,6 @@ public sealed class FlightDisplay
     readonly RectTransform[] dots = new RectTransform[12];
     readonly Row[] rows;
     readonly FlightBelt belt;
-    public readonly CanvasGroup group;
     public readonly GameObject screen;
 
     class Row
@@ -43,16 +42,10 @@ public sealed class FlightDisplay
     public FlightDisplay(FlightBelt model)
     {
         belt = model;
-        screen = new GameObject("Flight control",typeof(Canvas),typeof(CanvasScaler),typeof(CanvasGroup));
+        screen = new GameObject("Flight control",typeof(Canvas));
         screen.layer = 5;
         var canvas = screen.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 80;
-        group = screen.GetComponent<CanvasGroup>();
-        var scaler = screen.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920,1080);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        canvas.renderMode = RenderMode.WorldSpace;
         root = DeckUI.ScreenPanel(screen.transform,theme.background);
         var left = Box(root,-417,0,990,984,theme.surface);
         Box(root,507,0,810,984,theme.surface);
