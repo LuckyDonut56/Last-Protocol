@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed class FlightBelt
 {
@@ -22,7 +22,9 @@ public sealed class FlightBelt
     public bool Done => elapsed >= contacts[contacts.Length-1].seconds;
     public int Hull { get; private set; } = 100;
     public int Fuel { get; private set; } = 200;
-    public const int Energy = 84;
+    public int Energy { get; set; } = 30;
+    public bool HasManeuver => moveStart >= 0;
+    public bool ManeuverCompleted => HasManeuver && elapsed >= moveStart + Duration;
     public const int MaxDistance = 15;
     public float ReadyIn => Mathf.Max(0, moveStart + Duration + 4 - elapsed);
     public Vector2 Ship => At(elapsed);
@@ -45,7 +47,7 @@ public sealed class FlightBelt
         if (delta.sqrMagnitude > MaxDistance * MaxDistance)
             return $"Слишком далеко. Максимум за манёвр — {MaxDistance} единиц.";
         if (!Started) return "Сначала введите scan.";
-        if (Done) return "Все астероиды позади.";
+        if (Done && moveStart >= 0) return "Все астероиды позади.";
         if (ReadyIn > 0) return "Двигатели перезаряжаются.";
         if (Cost(delta) > Fuel) return "Недостаточно топлива.";
         return null;
@@ -67,7 +69,13 @@ public sealed class FlightBelt
     // Sample exactly at crossing, including when one frame spans several contacts.
     public void Tick(float dt)
     {
-        if (!Started || Done) return;
+        if (!Started) return;
+        // A late first maneuver must finish even after the last contact passes.
+        if (Done)
+        {
+            if (moveStart >= 0 && !ManeuverCompleted) elapsed += dt;
+            return;
+        }
         foreach (var c in contacts)
             if (elapsed < c.seconds && elapsed + dt >= c.seconds && c.Threat(At(c.seconds)))
                 Hull -= 5;

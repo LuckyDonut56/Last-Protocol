@@ -11,6 +11,7 @@ public class DoorsControllers : MonoBehaviour
     [SerializeField] private AudioClip openDoorSound;
     [SerializeField] private AudioClip closeDoorSound;
     [SerializeField] private WirePuzzle WirePuzzle;
+    private ReactorRoom reactor;
 
     [Header("Movement Settings")]
     [SerializeField] private float slideDistance = 1.5f;
@@ -58,6 +59,13 @@ public class DoorsControllers : MonoBehaviour
         Open();
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        // The player may already be waiting when the last asteroid passes.
+        if (!isOpen && reactor && reactor.MissionStarted && other.CompareTag(playerTag))
+            Open();
+    }
+
     private void OnTriggerExit(Collider other)
     {
         if (!other.CompareTag(playerTag)) return;
@@ -75,8 +83,11 @@ public class DoorsControllers : MonoBehaviour
         Close();
     }
 
+    public void BindReactor(ReactorRoom room) => reactor = room;
+
     public void Open()
     {
+        if (reactor && !reactor.MissionStarted) return;
         if (isOpen) return;
         isOpen = true;
 

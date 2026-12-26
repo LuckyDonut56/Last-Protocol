@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -42,6 +42,9 @@ public sealed class DeviceScreen
         float width = tablet ? .168f : 1.111f;
         rect.localScale = new Vector3(width / rect.sizeDelta.x,height / rect.sizeDelta.y,height / rect.sizeDelta.y) / 100;
     }
+
+    // A world-space display already fitted to the device.
+    public DeviceScreen(RectTransform surface) => rect = surface;
 
     public void Focus(PlayerController player)
     {

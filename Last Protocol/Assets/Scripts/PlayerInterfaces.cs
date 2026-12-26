@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,6 +13,7 @@ public class PlayerInterfaces : MonoBehaviour
     TMP_Text toolHint, actionLabel;
     WirePuzzle puzzle;
     FlightTerminal flight;
+    ReactorRoom reactor;
     TabletInteraction tablet;
     RectTransform objective;
     TMP_Text objectiveLabel;
@@ -44,6 +45,7 @@ public class PlayerInterfaces : MonoBehaviour
         toolHint = DeckUI.Label(hud.transform,"",0,-72,440,50,t.smallSize,t.mint);
         toolHint.gameObject.SetActive(false);
         flight = FindAnyObjectByType<FlightTerminal>();
+        reactor = FindAnyObjectByType<ReactorRoom>();
         tablet = FindAnyObjectByType<TabletInteraction>();
         objective = DeckUI.Box(hud.transform,"Access objective",0,0,660,48);
         objective.anchorMin = objective.anchorMax = objective.pivot = Vector2.up;
@@ -57,7 +59,7 @@ public class PlayerInterfaces : MonoBehaviour
     void LateUpdate()
     {
         bool showGoal = Time.timeScale>0 || (tablet && tablet.IsOpen && !tablet.IsUnlocked);
-        string goal = flight && !FlightTerminal.Active && showGoal
+        string goal = flight && !FlightTerminal.Active && (!reactor || !reactor.Inspecting) && showGoal
             ? flight.Objective : null;
         objective.gameObject.SetActive(goal!=null);
         if(goal!=null) objectiveLabel.text=goal;
@@ -76,6 +78,7 @@ public class PlayerInterfaces : MonoBehaviour
         var action = hit.collider.GetComponentInParent<IInteractable>();
         var target = action as MonoBehaviour;
         if (!target || !target.isActiveAndEnabled ||
+            (target is ReactorPoint point && !point.Available) ||
             (target is VentExit exit && !exit.CanKick) ||
             (target is PanelCloseupController && puzzle && puzzle.IsSolved))
         {
@@ -90,6 +93,7 @@ public class PlayerInterfaces : MonoBehaviour
         }
         actionLabel.text = target switch
         {
+            ReactorPoint station => station.ActionLabel,
             VentExit => "Выбить",
             TabletUse or ItemPickup => "Взять",
             PanelDoorOpener door => door.IsOpen ? "Закрыть" : "Открыть",
@@ -98,6 +102,7 @@ public class PlayerInterfaces : MonoBehaviour
         };
 
         string message = target is VentCover vent ? vent.ToolHint : null;
+        if (target is ReactorPoint control) message = control.Hint;
         if (target is FlightTerminal terminal) terminal.Discover();
         if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
             message = "Инвентарь заполнен";

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,6 +21,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
     AudioSource sound;
     AudioClip click, accept, error, ping;
     bool requested;
+    ReactorRoom reactor;
     static readonly string CertificateDigits = TabletInteraction.CertificateNumber.Replace("-","");
     public void Discover() => requested=true;
 
@@ -41,6 +42,8 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
     {
         get
         {
+            if (reactor && reactor.MissionStarted) return reactor.Objective;
+            if (connected && belt.Done && !belt.HasManeuver) return "Выполните манёвр на терминале";
             var tablet=CarriedTablet;
             if (!tablet) return requested ? "Найдите служебный планшет" : null;
             if (!tablet.HasCertificate) return "Разблокируйте планшет";
@@ -75,6 +78,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
 
     void Start()
     {
+        reactor=FindAnyObjectByType<ReactorRoom>();
         display=new FlightDisplay(belt);
         view=new DeviceScreen(display.screen.GetComponent<Canvas>(),transform,false);
         display.Show("","Нажмите E для подключения.");
@@ -167,6 +171,17 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         bool finished=belt.Done;
         int hull=belt.Hull;
         belt.Tick(Time.deltaTime);
+        if (reactor)
+        {
+            if (!reactor.MissionStarted && belt.Done && belt.ManeuverCompleted)
+                reactor.BeginMission();
+            if (belt.Energy != reactor.Power)
+            {
+                belt.Energy = reactor.Power;
+                if (page=="status") RenderPage();
+                display.Refresh(input,note,default);
+            }
+        }
         if(belt.Hull<hull) sound.PlayOneShot(error);
         if(!finished && belt.Done)
         {
@@ -323,10 +338,10 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
                     "exit       Закрыть терминал");
                 break;
             case "status":
-                display.Show(page,$"Корпус             {belt.Hull}%\nТопливо            {belt.Fuel} / 200\nЭнергия            {FlightBelt.Energy}%\nУправление         Ручное\nРеактор            Отключён\nЖизнеобеспечение   В норме");
+                display.Show(page,$"Корпус             {belt.Hull}%\nТопливо            {belt.Fuel} / 200\nЭнергия            {belt.Energy}%\nУправление         Ручное\nРеактор            {(belt.Energy==100?"В норме":"Ограничение")}\nЖизнеобеспечение   В норме");
                 break;
             case "map":
-                display.Show(page,"02   Терминал управления  < Вы здесь\n             |\n            Лифт\n             |\n01   Криокамера  ---  Холл");
+                display.Show(page,"02   Терминал управления  < Вы здесь\n             |\n            Лифт\n             |\n01   Криокамера  ---  Холл  ---  Реактор");
                 break;
             case "scan":
                 display.Show(page,belt.Done ? $"Все астероиды позади.\n\nПрочность корпуса    {belt.Hull}%\nРасход топлива       {200-belt.Fuel}" : "",!belt.Done);

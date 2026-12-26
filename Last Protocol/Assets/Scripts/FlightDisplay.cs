@@ -194,7 +194,7 @@ public sealed class FlightDisplay
             note!="" ? note : belt.ReadyIn>0 ? $"Двигатели будут готовы через {belt.ReadyIn:0.0} с" : "F1 — команды     Backspace — назад     Esc — выход";
         Gauge(0,belt.Hull,100,249);
         Gauge(1,belt.Fuel,200,507);
-        Gauge(2,FlightBelt.Energy,100,765);
+        Gauge(2,belt.Energy,100,765);
     }
 
     void Gauge(int i,int value,int max,float x)
