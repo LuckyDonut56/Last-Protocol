@@ -42,10 +42,19 @@ Shader "Last Protocol/Venus sky"
                 return SAMPLE_TEXTURE2D_LOD(_Noise,sampler_Noise,uv,0).r;
             }
 
-            float clouds(float2 p)
+            // Rotate each octave to keep fine detail off the texture axes.
+            float turbulence(float2 p)
             {
-                return noise(p)*.52 + noise(p*2.16+.41)*.26 + noise(p*4.39)*.135
-                     + noise(p*9.04)*.062 + noise(p*18.2)*.023;
+                const float2x2 turn = float2x2(1.72, 1.27, -1.27, 1.72);
+                float sum = 0;
+                float weight = .43;
+                [unroll] for (int k=0; k<6; ++k)
+                {
+                    sum += weight * (noise(p) - .5);
+                    p = mul(turn, p) + .37;
+                    weight *= .61;
+                }
+                return sum;
             }
 
             float3 hash(float3 p)
@@ -55,78 +64,136 @@ Shader "Last Protocol/Venus sky"
                 return frac((p.xxy+p.yxx)*p.zyx);
             }
 
-            // Sample cells on the unit sphere. Stars stay fixed as the camera turns.
-            float3 stars(float3 ray, float scale, float size, float pixel)
+            // Fixed angular positions. Widen subpixel stars without increasing
+            // the brightness or the number of stars when resolution changes.
+            float3 stars(float3 d, float scale, float size, float pixel)
             {
-                float3 p=ray*scale;
-                float3 seed=hash(floor(p));
-                float3 v=frac(p)-(.23+.54*seed);
-                float distanceSq=dot(v,v);
-                float brightness=hash(seed*972.18).x;
-                float width=min(.095,scale*max(size,.44*pixel));
-                float pin=exp2(-distanceSq/(width*width));
-                float glow=exp2(-distanceSq/(12*width*width));
-                float3 tint=lerp(float3(.48,.70,1),float3(1,.90,.72),seed.y);
-                return tint*(pin+glow*.034)*(.07+2.9*pow(brightness,8)) * saturate(.0011/pixel);
+                float3 cell = d * scale;
+                float3 seed = hash(floor(cell));
+                float3 offset = frac(cell) - (.18 + .64 * seed);
+                float depth = dot(offset,d);
+                float3 delta = offset - depth*d;
+                float magnitude = frac(dot(seed, float3(12.7,6.3,31.4)));
+                float power = exp2(-abs(depth)*32 - 6.6*magnitude);
+                float width2 = size*size + .22*pixel*pixel;
+                float r2 = dot(delta,delta)/(scale*scale*width2);
+                float core = exp2(-r2) * (size*size/width2);
+                float halo = .008 * exp2(-r2*.12);
+                float color = frac(dot(seed, float3(19.7,33.1,7.3)));
+                float3 tint = lerp(float3(.69,.81,1),float3(1,.96,.88),smoothstep(.1,.8,color));
+                tint.b *= 1 - .43*smoothstep(.88,1,color);
+                return tint * (core+halo) * power * (1-smoothstep(.09,.17,abs(depth)));
+            }
+
+            // Turn the sampling plane between octaves so dust doesn't stretch
+            // into parallel lines at the sides of the panorama.
+            float dust(float3 p)
+            {
+                float sum = 0;
+                float weight = .37;
+                [unroll] for (int k=0; k<5; ++k)
+                {
+                    sum += weight * (noise(float2(p.x+.38*p.z,p.y-.24*p.z)) - .5);
+                    p = p.zxy*2.14 + .37;
+                    weight *= .69;
+                }
+                return sum;
             }
 
             float3 space(float3 d, float pixel)
             {
-                float2 uv = d.xy*.48+d.z*float2(.27,-.43);
-                float dust=clouds(uv);
-                float distance=dot(d,normalize(float3(.39,.86,.33)))+.26*(dust-.5);
-                float belt=exp2(-abs(distance)*8);
-                float field=clouds(uv*1.84+dust*.07);
-                float3 sky=float3(.002,.004,.009)+float3(.014,.027,.061)*dust*dust;
-                sky+=belt*(float3(.055,.093,.17)*field*field+float3(.17,.072,.032)*pow(dust,4));
-                sky+=stars(d,48,.0013,pixel)+stars(d,85,.00058,pixel)*.48;
-                sky+=stars(d,143,.00034,pixel)*(.015+.39*belt*field);
+                float3 normal = normalize(float3(-.52,.83,.22));
+                float lat = dot(d,normal);
+                float3 center = normalize(cross(normal,float3(-.94,-.34,.15)));
+                float3 across = cross(center,normal);
+                float facing = dot(d,center);
+                float3 sky = float3(.00048,.00083,.00165);
+                float band = exp2(-9*abs(lat));
+                float clusters = 0;
+                [branch] if (abs(lat)<.78)
+                {
+                    float3 uv = float3(dot(d,across)*.49,lat*.78,facing*.53);
+                    float warp = dust(uv*.63);
+                    float wisps = dust(uv*1.45 + .16*warp);
+                    float fine = dust(uv*5.6 + wisps*.34);
+                    float axis = lat + .18*warp + .058*wisps;
+                    float bulge = pow(saturate(facing),6);
+                    float starlight = exp2(-abs(axis)*(14-6*bulge));
+                    float paths = exp2(-abs(axis + .21*wisps + .048*fine)*31);
+                    float extinction = exp2(-paths*(3.3 + 5*warp));
+                    float grains = noise((uv.xy + uv.z*float2(.74,-.31))*26.0 + fine*.11) - .5;
+                    float density = exp2(6.8*wisps + 4.5*fine + 2.1*warp + grains*1.13);
+                    clusters = (band*.28 + starlight*density) * extinction * (1+1.8*bulge);
+                    float3 tint = lerp(float3(.61,.76,1),float3(1,.83,.67),saturate(.28+bulge+2*warp));
+                    sky += tint * clusters * .068 + float3(.002,.003,.005)*band;
+                }
+                sky += stars(d,39,.00065,pixel)*5.8;
+                sky += stars(d.yzx,85,.00034,pixel)*1.38;
+                sky += stars(d.zxy,159,.00025,pixel)*(.048+clusters*2.0);
                 return sky;
             }
 
             float3 venus(float3 n, float3 sun)
             {
-                // Flow lines in a tilted atmosphere, warped into long swirls.
-                float2 p=float2(.98*n.x-.20*n.y,.20*n.x+.98*n.y);
-                p.y+=.19*(1-n.z)+.11*p.x*p.x-.055*p.x;
-                p*=float2(.165,.355);
-                float2 drift=float2(clouds(p*.43+.25),clouds(p*.51+.63))-.5;
-                p+=drift*.19;
-                p.y+=.027*(clouds(p*.92)-.5);
-                float vapor=clouds(p+float2(.017,.011)*clouds(2*p));
-                float wisps=clouds(p*float2(2.1,3.1)+drift*.079);
-                float density=saturate((vapor*.69+wisps*.31-.47)*2.6+.52);
-                float3 albedo=lerp(float3(.57,.19,.039),float3(1.15,.83,.49),density);
-                float incidence=dot(n,sun);
-                float daylight=saturate(incidence);
-                float twilight=smoothstep(-.18,.18,incidence);
-                float3 color=albedo*(.007+.85*pow(daylight,.64)+.23*twilight);
-                float haze=pow(1-n.z,3);
-                color+=haze*float3(1.7,1.05,.42)*(.025+daylight);
-                color+=float3(.084,.034,.009)*smoothstep(-.16,.06,dot(n,sun));
-                return color;
+                // Cloud decks on the sphere. Winds shear fine streaks along
+                // latitude, curving toward the poles and the planet's limb.
+                float2 p = float2(.957*n.x-.29*n.y,.29*n.x+.957*n.y);
+                float latitude = asin(clamp(p.y,-1,1));
+                float longitude = atan2(p.x,max(n.z,.0001));
+                float2 uv = float2(longitude*.105,latitude*.356);
+                uv.x += .073*sin(3.6*latitude);
+                uv.y += .094*longitude*abs(latitude) - .059*longitude;
+                float flow = turbulence(uv*.54+.17);
+                float eddies = turbulence(uv*1.35+.096*flow);
+                float2 wind = uv + float2(.23,.134)*flow + float2(.11,.061)*eddies;
+                float vapor = turbulence(wind*float2(1.5,1.94));
+                wind.y += .032*vapor;
+                float filaments = turbulence(wind*float2(3.2,7.6));
+                float optical = saturate(.54 + flow*.86 + eddies*.96 + vapor*1.22 + filaments*.57);
+                float3 cloud = lerp(float3(.65,.415,.212),float3(1.04,.971,.822),optical);
+                float mu = dot(n,sun);
+                float grazing = 1-saturate(n.z);
+                float dusk = smoothstep(-.095,.18,mu);
+                float lit = pow(max(mu,0),.67);
+                float3 direct = lerp(float3(1,.56,.23),float3(1,.98,.96),smoothstep(0,.51,mu));
+                float3 light = direct*(lit*1.3 + .088*dusk);
+                float3 color = cloud * light;
+                // Atmospheric scattering hides cloud detail at grazing angles.
+                float haze = grazing*grazing;
+                color = lerp(color,float3(1,.925,.79)*(1.04*lit+.20*dusk),haze);
+                color += float3(1,.73,.42) * (.15*haze+1.28*pow(grazing,7)) * smoothstep(-.17,.48,mu);
+                return color + float3(.00035,.00042,.00055) + float3(.0034,.0019,.0009)*haze;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float3 d=normalize(i.ray);
-                float pixel=max(.0001,length(ddy(d)));
-                float3 axis=normalize(_Direction.xyz);
-                float3 right=normalize(cross(float3(0,1,0),axis));
-                float3 up=cross(axis,right);
-                float radius=sin(radians(_Radius));
-                float2 q=float2(dot(d,right),dot(d,up))/radius;
-                float r=length(q);
-                float3 sky=space(d,pixel);
-                [branch] if (dot(d,axis)>0 && r<1.35)
+                float3 d = normalize(i.ray);
+                float pixel = max(.0001,sqrt(length(cross(ddx(d),ddy(d)))));
+                float3 axis = normalize(_Direction.xyz);
+                float3 right = normalize(cross(float3(0,1,0),axis));
+                float3 up = cross(axis,right);
+                float radius = sin(radians(_Radius));
+                float2 q = float2(dot(d,right),dot(d,up))/radius;
+                float r = length(q);
+                float aa = .6*pixel/radius;
+                bool nearPlanet = dot(d,axis)>0 && r<1.12;
+                float3 sky = 0;
+                [branch] if (!nearPlanet || r>1-aa)
+                    sky = space(d,pixel);
+                [branch] if (nearPlanet)
                 {
-                    float3 sun=normalize(_Light.xyz);
-                    float3 n=float3(q,sqrt(saturate(1-dot(q,q))));
-                    float limb=saturate(dot(q,sun.xy));
-                    float h=max(0,r-1);
-                    sky+=float3(1,.57,.22)*(.035+limb)*(.53*exp(-150*h)+.083*exp(-23*h));
-                    float aa=pixel/radius*.65;
-                    if(r<1+aa) sky=lerp(venus(n,sun),sky,smoothstep(1-aa,1+aa,r));
+                    float3 sun = normalize(_Light.xyz);
+                    float limb = smoothstep(-.17,.48,dot(q,sun.xy));
+                    float h = max(0,r-1);
+                    sky += float3(1,.83,.59)*limb*(1.41*exp(-390*h)+.074*exp(-56*h));
+                    if (r<1+aa)
+                    {
+                        // Ray/sphere intersection in the camera-facing basis.
+                        float z = sqrt(saturate(1-dot(q,q)));
+                        float cosAngle = dot(d,axis);
+                        float3 n = float3(q*(cosAngle-radius*z),radius*dot(q,q)+cosAngle*z);
+                        sky = lerp(venus(normalize(n),sun),sky,smoothstep(1-aa,1+aa,r));
+                    }
                 }
                 return half4(sky,1);
             }
