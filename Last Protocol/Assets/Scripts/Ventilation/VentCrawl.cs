@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 
@@ -28,7 +28,7 @@ public sealed class VentCrawl : MonoBehaviour
 
     void Update()
     {
-        if (!player.enabled || Time.timeScale==0 || Keyboard.current==null) return;
+        if (player.RidingLift || !player.enabled || Time.timeScale==0 || Keyboard.current==null) return;
         if (!body.isGrounded) return;
         SetLow(Keyboard.current.ctrlKey.isPressed);
     }

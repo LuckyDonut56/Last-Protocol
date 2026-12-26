@@ -78,6 +78,7 @@ public class PlayerInterfaces : MonoBehaviour
         var action = hit.collider.GetComponentInParent<IInteractable>();
         var target = action as MonoBehaviour;
         if (!target || !target.isActiveAndEnabled ||
+            (target is LiftButton button && !button.Available) ||
             (target is ReactorPoint point && !point.Available) ||
             (target is VentExit exit && !exit.CanKick) ||
             (target is PanelCloseupController && puzzle && puzzle.IsSolved))
@@ -93,6 +94,7 @@ public class PlayerInterfaces : MonoBehaviour
         }
         actionLabel.text = target switch
         {
+            LiftButton lift => lift.Label,
             ReactorPoint station => station.ActionLabel,
             VentExit => "Выбить",
             TabletUse or ItemPickup => "Взять",
@@ -102,6 +104,7 @@ public class PlayerInterfaces : MonoBehaviour
         };
 
         string message = target is VentCover vent ? vent.ToolHint : null;
+        if (target is LiftButton key) message = key.Hint;
         if (target is ReactorPoint control) message = control.Hint;
         if (target is FlightTerminal terminal) terminal.Discover();
         if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))

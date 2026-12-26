@@ -28,7 +28,7 @@ public class TabletInteraction : MonoBehaviour
     readonly GameObject[] pages = new GameObject[3];
     readonly GameObject[] indicators = new GameObject[3];
     readonly Color accent = new Color32(22,125,104,255);
-    RectTransform marker, lowerDeck, bridge;
+    RectTransform marker, lowerDeck, bridge, technicalDeck;
     TMP_Text deckName, clock;
     TMP_FontAsset displayFont;
     int lastMinute = -1;
@@ -331,8 +331,15 @@ public class TabletInteraction : MonoBehaviour
     {
         deckName=Heading(parent,"",0,286,736,60);
         var plan=DeckUI.Box(parent,"Plan",0,-140,740,740);
-        lowerDeck=DeckUI.Box(plan,"01",0,0,740,740);
-        bridge=DeckUI.Box(plan,"02",0,0,740,740);
+        technicalDeck=DeckUI.Box(plan,"01",0,0,740,740);
+        foreach(float diameter in new[]{668f,42f})
+        {
+            Circle(technicalDeck,0,0,diameter,TextColor);
+            Circle(technicalDeck,0,0,diameter-8,Paper);
+        }
+        Heading(technicalDeck,"Лифт",0,-58,146,25,true);
+        lowerDeck=DeckUI.Box(plan,"02",0,0,740,740);
+        bridge=DeckUI.Box(plan,"03",0,0,740,740);
         Draw(lowerDeck,TabletInk.Shape.Plan,0,0,740,740);
         string[] rooms={"Реактор","02","03","Каюты","05","Криоотсек"};
         for(int i=0;i<rooms.Length;i++)
@@ -373,13 +380,15 @@ public class TabletInteraction : MonoBehaviour
         var player = playerController.transform;
         var position = player.position;
         bool upper = position.y >= 3;
-        if (upper != bridge.gameObject.activeSelf || deckName.text.Length==0)
+        bool bottom = position.y < -3.8f;
+        if (bottom != technicalDeck.gameObject.activeSelf || upper != bridge.gameObject.activeSelf || deckName.text.Length==0)
         {
             bridge.gameObject.SetActive(upper);
-            lowerDeck.gameObject.SetActive(!upper);
-            deckName.text = upper ? "Палуба 02" : "Палуба 01";
+            technicalDeck.gameObject.SetActive(bottom);
+            lowerDeck.gameObject.SetActive(!upper && !bottom);
+            deckName.text = upper ? "Палуба 03" : bottom ? "Палуба 01" : "Палуба 02";
         }
-        marker.anchoredPosition = new Vector2(position.x,position.z)*(upper ? UpperScale : LowerScale);
+        marker.anchoredPosition = new Vector2(position.x,position.z)*(upper ? UpperScale : bottom ? 334f / 25f : LowerScale);
         marker.localRotation = Quaternion.Euler(0,0,-player.eulerAngles.y);
     }
 

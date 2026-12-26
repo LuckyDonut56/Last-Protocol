@@ -36,6 +36,7 @@ public class PlayerController : MonoBehaviour
     private bool inputRun;
     private bool inputJumpPressed;
 
+    public bool RidingLift { get; set; }
     public bool IsGrounded => isGrounded;
 
     private void Awake()
@@ -65,6 +66,11 @@ public class PlayerController : MonoBehaviour
         UpdateGroundedState();
 
         HandleMouseLook();
+        if (RidingLift)
+        {
+            velocity.y = 0;
+            return;
+        }
         HandleJump();
         HandleMovement();
         HandleStepSounds();
