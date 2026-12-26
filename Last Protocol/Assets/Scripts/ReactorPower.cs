@@ -80,26 +80,28 @@ public sealed class ReactorPower : MonoBehaviour
             cryo.transform.SetParent(shell.transform,false);
             cryo.transform.position=surface.bounds.center+Vector3.up*1.24f;
             cryo.type=LightType.Point;
-            cryo.color=new Color(.86f,.98f,1);
+            cryo.color=new Color(.99f,1f,1);
             cryo.range=7;
             cryo.intensity=0;
             cryo.shadows=LightShadows.None;
         }
         var ambient=RenderSettings.ambientLight;
+        var reflection=RenderSettings.reflectionIntensity;
         for(float t=0;t<9;t+=Time.deltaTime)
         {
             float dim=1-Mathf.SmoothStep(0,1,t/1.65f);
             float start=Mathf.SmoothStep(0,1,(t-2.4f)/2.6f);
             float ramp=Mathf.Clamp01((t-2.4f)/6.6f);
             SetCore(t<2?amber:green,.28f*dim+start);
-            if (cryo) cryo.intensity=11*Mathf.Clamp01(t-6);
+            if (cryo) cryo.intensity=8*Mathf.Clamp01(t-6);
             hum.pitch=.6f+.56f*start;
             hum.volume=.18f*dim+.62f*start;
-            RenderSettings.ambientLight=Color.Lerp(ambient*.12f,ambient,dim)+new Color(.20f,.24f,.25f)*start;
+            RenderSettings.reflectionIntensity=reflection*dim+.95f*start;
+            RenderSettings.ambientLight=Color.Lerp(ambient*.12f,ambient,dim)+new Color(.63f,.63f,.63f)*start;
             for(int i=0;i<ceiling.Length;i++)
-                ceiling[i].intensity=1.35f*dim+6.2f*Mathf.Clamp01((t-4.5f-i*.34f)*3);
+                ceiling[i].intensity=1.35f*dim+4.8f*Mathf.Clamp01((t-4.5f-i*.34f)*3);
             for(int i=0;i<lights.Length;i++)
-                lights[i].intensity=7.5f*Mathf.Clamp01((t-5.5f-i*.18f)*2);
+                lights[i].intensity=4.3f*Mathf.Clamp01((t-5.5f-i*.18f)*2);
             int next=30+Mathf.FloorToInt(ramp*70);
             if(next!=Power) {Power=next;refresh();}
             yield return null;
