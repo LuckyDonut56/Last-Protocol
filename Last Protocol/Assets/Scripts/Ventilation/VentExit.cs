@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public sealed class VentExit : MonoBehaviour, IInteractable
@@ -6,7 +6,7 @@ public sealed class VentExit : MonoBehaviour, IInteractable
     VentCover entrance;
     public bool Open { get; private set; }
     public bool CanKick => entrance.Removed && !Open &&
-        entrance.transform.parent.InverseTransformPoint(entrance.player.transform.position).z > 1.55f &&
+        entrance.transform.parent.InverseTransformPoint(entrance.player.transform.position).z > 2.015f &&
         transform.InverseTransformPoint(entrance.player.transform.position).z < 0;
 
     public static void Install(VentCover gate, Transform template)
@@ -14,7 +14,7 @@ public sealed class VentExit : MonoBehaviour, IInteractable
         var frame = new GameObject("Hall grille").transform;
         frame.SetParent(gate.transform.parent, false);
         // Follow the tangent of the curved hall wall, recessed inside the opening.
-        frame.localPosition = new Vector3(0, .4f, 2.84f);
+        frame.localPosition = new Vector3(0, .4f, 3.692f);
         frame.localRotation = Quaternion.Euler(0, 40, 0);
         var grille = Instantiate(template, frame, false);
         grille.localScale = new Vector3(1.18f, 1, 1);

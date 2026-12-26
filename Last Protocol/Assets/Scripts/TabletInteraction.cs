@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine.UI;
 using UnityEngine;
 
@@ -37,7 +37,7 @@ public class TabletInteraction : MonoBehaviour
     static readonly Color Muted = new Color32(113,129,124,255);
     static readonly Color Rule = new Color32(214,222,219,255);
     static readonly Color Mint = new Color32(184,232,216,255);
-    const float LowerScale = 24.8f, UpperScale = 53;
+    const float LowerScale = 24.8f / 1.3f, UpperScale = 53f / 1.3f;
 
     public void Mount(Transform device)
     {
@@ -350,14 +350,14 @@ public class TabletInteraction : MonoBehaviour
             Line(lowerDeck,x-5,16-side*11,15,-side*45);
             Line(lowerDeck,x+5,16-side*11,15,side*45);
         }
-        foreach(float diameter in new[]{668f,158f})
+        foreach(float diameter in new[]{668f,122f})
         {
             Circle(bridge,0,0,diameter,TextColor);
             Circle(bridge,0,0,diameter-8,Paper);
         }
         Heading(bridge,"Лифт",0,0,146,25,true);
-        DeckUI.Panel(bridge,"Console",0,-177,300,100,TextColor);
-        Heading(bridge,"Терминалы",0,-177,285,26,true).color=Paper;
+        DeckUI.Panel(bridge,"Console",0,-188,235,86,TextColor);
+        Heading(bridge,"Терминалы",0,-188,226,25,true).color=Paper;
         marker=DeckUI.Box(plan,"Player",0,0,60,60);
         Circle(marker,0,0,60,Paper);
         Circle(marker,0,0,54,Mint);

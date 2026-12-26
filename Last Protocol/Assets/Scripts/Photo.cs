@@ -49,7 +49,7 @@ public class Photo : MonoBehaviour, IInteractable
         if (!locker) return;
         // The original Sirnik prefab still places the photo in the cryo room.
         if (Vector3.Distance(transform.localPosition,new Vector3(-11.11902f,-.656405f,2.465503f)) < .05f)
-            transform.SetLocalPositionAndRotation(new Vector3(-1.066378f,-.06f,-11.37f),
+            transform.SetLocalPositionAndRotation(new Vector3(-1.138378f,-.06f,-14.646f),
                 new Quaternion(-.100946f,.589101f,.7647287f,-.2407489f));
         transform.SetParent(locker,true);
     }

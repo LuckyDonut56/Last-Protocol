@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using System.Collections;
@@ -45,7 +45,7 @@ public static class VentCheck
             var dir=target-cam.transform.position;
             Debug.Log("VENT RAY "+string.Join(" ",Physics.RaycastAll(cam.transform.position,dir,dir.magnitude+.09f).OrderBy(z=>z.distance).Select(h=>h.collider.name)));
         }
-        Place(new Vector3(-8.17f,-.08f,1.9f));
+        Place(new Vector3(-10.606f,-.08f,2.083f));
         var tool=gate.tool.GetComponent<Renderer>().bounds.center;
         Ray(tool);gate.cabinet.Interact();
         float time=Time.time+1.4f;while(Time.time<time)yield return null;
@@ -53,7 +53,7 @@ public static class VentCheck
         Shot("Cabinet",cam,cam.transform.position,tool-cam.transform.position);
         gate.tool.GetComponent<ItemPickup>().Interact();yield return null;
         p.transform.rotation=tr.rotation;
-        Place(tr.TransformPoint(0,1,-.87f));yield return null;
+        Place(tr.TransformPoint(0,1,-.32f));yield return null;
         Ray(gate.transform.position);
         Shot("Entry",cam,cam.transform.position,gate.transform.position-cam.transform.position);
         gate.Interact();
@@ -82,7 +82,7 @@ public static class VentCheck
         Debug.Log("VENT OPEN "+gate.Removed);
         crawl.SetLow(true); Physics.SyncTransforms();
         for(int pass=0;pass<2;pass++){
-            for(int i=0;i<(pass==0?320:400);i++){
+            for(int i=0;i<(pass==0?345:430);i++){
                 var before=body.transform.position;
                 var dir=forward*(pass==0?1:-1);
                 body.Move(dir*.02f);
@@ -92,8 +92,8 @@ public static class VentCheck
                     Debug.Log("VENT HIT "+tr.InverseTransformPoint(body.transform.position)+" "+string.Join(", ",Physics.OverlapSphere(body.transform.position,.395f).Select(c=>c.name)));
                     if(i>150)break;
                 }
-                if(pass==0 && i==161){
-                    if(!exit.CanKick || tr.InverseTransformPoint(body.transform.position).z>2.85f)throw new Exception("Exit unreachable or missing");
+                if(pass==0 && i==169){
+                    if(!exit.CanKick || tr.InverseTransformPoint(body.transform.position).z>3.70f)throw new Exception("Exit unreachable or missing");
                     Ray(exit.transform.position);
                     Shot("ExitClosed",cam,cam.transform.position,forward);
                     crawl.enabled=false;
@@ -103,7 +103,7 @@ public static class VentCheck
                     crawl.enabled=true;
                     if(!exit.Open || exit.GetComponent<Collider>().enabled)throw new Exception("Kick failed");
                 }
-                if(i==142){
+                if(i==155){
                     crawl.SetLow(false);
                     Debug.Log("VENT inside "+tr.InverseTransformPoint(body.transform.position)+" low="+crawl.Low);
                     if(!crawl.Low)throw new Exception("Standing inside duct");
@@ -113,8 +113,8 @@ public static class VentCheck
             var local=tr.InverseTransformPoint(body.transform.position);
             crawl.SetLow(false);
             Debug.Log("VENT exit "+pass+" "+local+" low="+crawl.Low);
-            if((pass==0?local.z<4:local.z>0)||crawl.Low)throw new Exception("Blocked exit");
-            if(pass==0){Shot("HallExit",cam,tr.TransformPoint(0,.72f,5.2f),tr.TransformPoint(0,.4f,2.9f)-tr.TransformPoint(0,.72f,5.2f));crawl.SetLow(true);}
+            if((pass==0?local.z<4.6f:local.z>0)||crawl.Low)throw new Exception("Blocked exit");
+            if(pass==0){Shot("HallExit",cam,tr.TransformPoint(0,.72f,6.2f),tr.TransformPoint(0,.4f,3.7f)-tr.TransformPoint(0,.72f,6.2f));crawl.SetLow(true);}
         }
         yield return null;
     }
