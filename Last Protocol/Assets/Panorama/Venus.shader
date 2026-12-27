@@ -5,12 +5,11 @@ Shader "Last Protocol/Venus sky"
         _Noise ("Seamless noise", 2D) = "gray" {}
         _Dust ("Milky Way", 2D) = "black" {}
         _Clouds ("Venus cloud cover", 2D) = "gray" {}
-        _Direction ("Planet direction", Vector) = (.12,.235,-1,0)
-        _Radius ("Angular radius (degrees)", Range(2,40)) = 16
-        _SunDirection ("Sun direction in world space", Vector) = (.69,.085,-1,0)
-        _SunRadius ("Sun angular radius (degrees)", Range(.2,2)) = .85
-        _SunIntensity ("Sun intensity", Range(0,16)) = 3.6
-        _Phase ("Venus phase bias", Range(-1,1)) = -.45
+        _Direction ("Planet direction", Vector) = (-0.7920571, -0.2157966, -0.5710319, 0)
+        _Radius ("Angular radius (degrees)", Range(2,40)) = 34
+        _SunDirection ("Sun direction in world space", Vector) = (0.5506975, 0.1736482, -0.8164426, 0)
+        _SunRadius ("Sun angular radius (degrees)", Range(.2,2)) = .36985
+        _SunIntensity ("Sun intensity", Range(0,16)) = 5
     }
     SubShader
     {
@@ -33,7 +32,7 @@ Shader "Last Protocol/Venus sky"
             SAMPLER(sampler_Clouds);
             CBUFFER_START(UnityPerMaterial)
                 float4 _Direction, _SunDirection, _Dust_TexelSize, _Clouds_TexelSize;
-                float _Radius, _SunRadius, _SunIntensity, _Phase;
+                float _Radius, _SunRadius, _SunIntensity;
             CBUFFER_END
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 ray : TEXCOORD0; };
@@ -76,12 +75,15 @@ Shader "Last Protocol/Venus sky"
 
             float3 space(float3 d, float pixel)
             {
-                float3 normal = normalize(float3(-.52,.83,.22));
+                // Earth departure 2178-06-05, Venus approach 2178-11-07.
+                // JPL approximate J2000 elements, two-body transfer; incoming
+                // v-infinity 3.09 km/s, periapsis radius 7100 km, range 10822 km.
+                // Galactic north and l=0 in the same ship frame as the material.
+                const float3 normal = float3(0.4002584, 0.8843335, 0.2403071);
                 float lat = dot(d,normal);
                 // Deep Star Maps 2020, NASA SVS / Ernie Wright, Gaia DR2 (ESA/Gaia/DPAC).
                 // https://science.nasa.gov/svs/deep-star-maps-2020/
-                float3 target = float3(-.52,-.102,-.846);
-                float3 center = normalize(target-normal*dot(normal,target));
+                const float3 center = float3(0.4831455, 0.0191839, -0.8753299);
                 float3 across = cross(center,normal);
                 float facing = dot(d,center);
                 float3 sky = float3(.00043,.00062,.00108);
@@ -94,14 +96,20 @@ Shader "Last Protocol/Venus sky"
                     float lod = max(0,log2(pixel * _Dust_TexelSize.z / (2*PI)));
                     float field = SAMPLE_TEXTURE2D_LOD(_Dust,sampler_Dust,uv,lod).r;
                     clusters = field*field * 3.125 * (1-smoothstep(.51,.7071,abs(lat)));
-                    float core = pow(saturate(facing),5);
-                    float3 tint = lerp(float3(.63,.76,.96),float3(1,.84,.69),.1+.8*core);
-                    sky += tint * clusters * .089;
+                    float core = pow(saturate(facing),4);
+                    // Keep the extinction lanes dark between warm star clouds.
+                    float haze = SAMPLE_TEXTURE2D_LOD(_Dust,sampler_Dust,uv,lod+4).r;
+                    float local = saturate(.42 + 3.3*(field-haze));
+                    float3 tint = lerp(float3(.53,.66,1.05),float3(1,.57,.31),core*smoothstep(.34,.80,field));
+                    tint = lerp(tint, float3(1,.91,.83),.64*smoothstep(.76,1,field));
+                    sky += tint * clusters * (.051+.195*core) * (.26+local) * smoothstep(.08,.51,field);
+                    sky += float3(.009,.013,.025)*core*haze*haze*(1-smoothstep(.28,.63,abs(lat)));
                 }
                 // Interstellar dust dims the background stars more than nearby ones.
-                sky += stars(d,39,.00065,pixel)*5.8;
-                sky += stars(d.yzx,85,.00034,pixel)*1.38;
-                sky += stars(d.zxy,159,.00027,pixel)*(.079+clusters*3.6);
+                sky += stars(d,39,.00065,pixel)*8.6;
+                sky += stars(d.yzx,85,.00034,pixel)*2.3;
+                sky += stars(d.zxy,159,.00027,pixel)*(.15+clusters*4.75);
+                sky += stars(d,283,.00021,pixel)*(.12+clusters*2.0);
                 return sky;
             }
 
@@ -111,18 +119,19 @@ Shader "Last Protocol/Venus sky"
                 float radius = sin(radians(_SunRadius));
                 float3 delta = d-sun;
                 float dist2 = dot(delta,delta)/(radius*radius);
-                [branch] if (dist2 >= 400) return 0;
+                [branch] if (dist2 >= 3600) return 0;
 
                 float r = sqrt(dist2);
                 float aa = .6*pixel/radius;
                 float edge = max(0,r-1);
                 float3 radial = delta*rsqrt(max(1e-10,dot(delta,delta)));
-                float2 uv = float2(radial.x-.57*radial.z,radial.y);
+                float2 uv = float2(dot(radial,normalize(cross(float3(0,1,0),sun))),radial.y);
                 float rays = noise(uv*.31+.18) + .45*noise(uv*1.67) - .725;
                 float streamers = exp2(2.1*rays);
-                float glow = .32*exp2(-4.8*edge) + .13*streamers/(1+edge*edge);
-                glow += .018*exp2(-.26*edge);
-                float3 corona = float3(1,.58,.26)*glow*(1-smoothstep(10,20,r));
+                float glow = .53*exp2(-1.8*edge) + .14*streamers/(1+.17*edge*edge);
+                glow += .033*exp2(-.12*edge)+.0045*exp2(-.045*edge);
+                float3 corona = lerp(float3(1,.54,.27),float3(1,.84,.63),exp2(-.73*edge))
+                                * glow*(1-smoothstep(36,60,r));
 
                 float mu = sqrt(saturate(1-dist2));
                 float3 disc = lerp(float3(.74,.4,.155),float3(1,.89,.69),mu);
@@ -139,22 +148,23 @@ Shader "Last Protocol/Venus sky"
                 float mu = dot(n,sun);
                 float grazing = 1-saturate(n.z);
                 float path = grazing*grazing;
-                float deck = (optical-.5)*1.65;
+                float small = SAMPLE_TEXTURE2D_LOD(_Clouds,sampler_Clouds,uv,lod+3).r;
+                float deck = (optical-.5)*2.48 + (optical-small)*.83;
                 // Low contrast in direct sunlight, longer shadows toward dusk.
                 float twilight = 1-smoothstep(-.08,.55,mu);
-                float3 albedo = float3(.96,.88,.735) + float3(.28,.37,.44)*deck*(1+.53*twilight);
-                float3 scatter = lerp(float3(1,.615,.31),float3(1,.974,.93),smoothstep(-.07,.48,mu));
+                float3 albedo = float3(.78,.511,.345) + float3(.53,.48,.375)*deck*(1+.53*twilight);
+                float3 scatter = lerp(float3(1,.615,.31),float3(1,.935,.88),smoothstep(-.07,.48,mu));
                 float beam = max(0,mu+deck*.033*twilight);
                 float irradiance = .5*(beam + sqrt(beam*beam+.012));
                 float direct = pow(irradiance,.75)*smoothstep(-.12,.035,mu);
-                float3 color = 1.39 * albedo * scatter * direct;
+                float3 color = 1.12 * max(.05,albedo) * scatter * direct;
                 // Multiple scattering softens the terminator and washes out
                 // local contrast along the long line of sight near the limb.
                 float diffuse = smoothstep(-.18,.32,mu);
-                color += float3(.126,.09,.065)*diffuse;
+                color += float3(.084,.047,.031)*diffuse + float3(.018,.012,.009)*saturate(.55+deck*.66);
                 float rim = smoothstep(-.15,.31,mu);
-                color = lerp(color,float3(.97,.97,1.02)*rim,path*.79);
-                color += float3(.48,.65,.83)*pow(grazing,5)*rim;
+                color = lerp(color,float3(2.06,1.67,1.38)*rim,path*.87);
+                color += float3(.82,.77,.73)*pow(grazing,5)*rim;
                 return color + float3(.00026,.00034,.00046);
             }
 
@@ -175,17 +185,17 @@ Shader "Last Protocol/Venus sky"
                 [branch] if (!nearPlanet || r>1-aa)
                 {
                     float distanceSq = dot(d-sunDir,d-sunDir);
-                    float visibility = lerp(.28,.95,smoothstep(.002,.20,distanceSq));
+                    float visibility = lerp(.09,.96,smoothstep(.002,.105,distanceSq));
                     sky = space(d,pixel)*visibility + solarLight(d,sunDir,pixel);
                 }
                 [branch] if (nearPlanet)
                 {
-                    // Align the bright side to the Sun, retaining an art-directed phase.
-                    float2 projected = float2(dot(sunDir,right),dot(sunDir,up));
-                    float3 sun = normalize(float3(projected,_Phase*length(projected)) + float3(0,0,1e-6));
-                    float limb = smoothstep(-.17,.48,dot(q,sun.xy));
+                    // The light direction is shared with the visible solar disc.
+                    // Local +Z points back to the observer.
+                    float3 sun = float3(dot(sunDir,right),dot(sunDir,up),-dot(sunDir,axis));
+                    float limb = smoothstep(-.15,.4,dot(q,sun.xy)*sqrt(1-radius*radius)+radius*sun.z);
                     float h = max(0,r-1);
-                    sky += float3(.86,.935,1)*limb*(1.16*exp(-430*h)+.047*exp(-68*h));
+                    sky += float3(1,.75,.56)*limb*(1-smoothstep(.07,.12,h))*(1.72*exp(-245*h)+.159*exp(-47*h)+.011*exp(-23*h));
                     if (r<1+aa)
                     {
                         // Ray/sphere intersection in the camera-facing basis.
@@ -201,4 +211,3 @@ Shader "Last Protocol/Venus sky"
         }
     }
 }
-
