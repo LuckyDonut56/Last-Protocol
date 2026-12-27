@@ -347,7 +347,7 @@ public class TabletInteraction : MonoBehaviour
         lowerDeck=DeckUI.Box(plan,"02",0,0,740,740);
         bridge=DeckUI.Box(plan,"03",0,0,740,740);
         Draw(lowerDeck,TabletInk.Shape.Plan,0,0,740,740);
-        string[] rooms={"Реактор","02","03","Каюты","05","Криоотсек"};
+        string[] rooms={"Реактор","Экипаж","Столовая","Каюты","Медблок","Криоотсек"};
         for(int i=0;i<rooms.Length;i++)
         {
             float a=(90-i*60)*Mathf.Deg2Rad;

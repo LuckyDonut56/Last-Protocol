@@ -2,6 +2,7 @@ Shader "Last Protocol/Venus sky"
 {
     Properties
     {
+        [Toggle] _WriteDepth ("Occlude hull behind windows", Float) = 0
         _Noise ("Seamless noise", 2D) = "gray" {}
         _Dust ("Milky Way", 2D) = "black" {}
         _Clouds ("Venus cloud cover", 2D) = "gray" {}
@@ -18,7 +19,7 @@ Shader "Last Protocol/Venus sky"
         {
             Tags { "LightMode"="SRPDefaultUnlit" }
             Cull Front
-            ZWrite Off
+            ZWrite [_WriteDepth]
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex Vert
