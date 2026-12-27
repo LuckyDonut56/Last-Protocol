@@ -332,11 +332,17 @@ public class TabletInteraction : MonoBehaviour
         deckName=Heading(parent,"",0,286,736,60);
         var plan=DeckUI.Box(parent,"Plan",0,-140,740,740);
         technicalDeck=DeckUI.Box(plan,"01",0,0,740,740);
-        foreach(float diameter in new[]{668f,42f})
+        foreach(float diameter in new[]{668f,508f,42f})
         {
             Circle(technicalDeck,0,0,diameter,TextColor);
             Circle(technicalDeck,0,0,diameter-8,Paper);
         }
+        for (int side = -1; side <= 1; side += 2)
+        {
+            DeckUI.Panel(technicalDeck,"Passage",side*252,0,16,38,Paper);
+            DeckUI.Panel(technicalDeck,"Passage",0,side*252,38,16,Paper);
+        }
+        Heading(technicalDeck,"Оранжерея",0,286,240,23,true);
         Heading(technicalDeck,"Лифт",0,-58,146,25,true);
         lowerDeck=DeckUI.Box(plan,"02",0,0,740,740);
         bridge=DeckUI.Box(plan,"03",0,0,740,740);
