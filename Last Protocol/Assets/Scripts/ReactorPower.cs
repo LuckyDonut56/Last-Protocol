@@ -14,9 +14,22 @@ public sealed class ReactorPower : MonoBehaviour
     readonly Color green=new Color(.22f,1,.64f);
     AudioSource hum;
     bool switching;
+    static readonly int HabitationLighting = Shader.PropertyToID("_HabitationEmergency");
+    LightController alarm;
+
+    // These rooms bake the fixtures into their meshes. Drive their shader without extra point lights.
+    void UpdateHabitationAlarm()
+    {
+        float pulse = alarm ? Mathf.PingPong(Time.time * alarm.speed, 1f) : .5f;
+        Shader.SetGlobalVector(HabitationLighting, new Vector4(1f, .32f + .68f * pulse, 1f, 0f));
+    }
+
+    void OnDestroy() => Shader.SetGlobalVector(HabitationLighting, Vector4.zero);
 
     void Awake()
     {
+        alarm = FindAnyObjectByType<LightController>();
+        UpdateHabitationAlarm();
         tint=new MaterialPropertyBlock();
         fuelSlot=Array.FindIndex(fuel.sharedMaterials,m=>m.name=="Reactor fuel");
         capSlot=Array.FindIndex(fuel.sharedMaterials,m=>m.name=="Core caps");
@@ -46,6 +59,7 @@ public sealed class ReactorPower : MonoBehaviour
     void Update()
     {
         if(switching || Power==100 || Time.timeScale==0) return;
+        UpdateHabitationAlarm();
         float wave=.5f+.5f*Mathf.Sin(Time.time*3);
         SetCore(amber,.28f+.23f*wave);
         foreach(var lamp in beacons) lamp.intensity=1+2*wave;
@@ -92,6 +106,8 @@ public sealed class ReactorPower : MonoBehaviour
             float dim=1-Mathf.SmoothStep(0,1,t/1.65f);
             float start=Mathf.SmoothStep(0,1,(t-2.4f)/2.6f);
             float ramp=Mathf.Clamp01((t-2.4f)/6.6f);
+            float normal = Mathf.SmoothStep(0f, 1f, (t - 5.5f) / 2.5f);
+            Shader.SetGlobalVector(HabitationLighting, new Vector4(1f - normal, 0f, dim, 0f));
             SetCore(t<2?amber:green,.28f*dim+start);
             if (cryo) cryo.intensity=8*Mathf.Clamp01(t-6);
             hum.pitch=.6f+.56f*start;
@@ -106,8 +122,10 @@ public sealed class ReactorPower : MonoBehaviour
             if(next!=Power) {Power=next;refresh();}
             yield return null;
         }
+        Shader.SetGlobalVector(HabitationLighting, Vector4.zero);
         Power=100;
         switching=false;
         enabled=false;
     }
 }
+

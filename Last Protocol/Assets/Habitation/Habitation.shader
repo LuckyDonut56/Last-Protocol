@@ -24,6 +24,8 @@ Shader "Last Protocol/Habitation"
                 float4 _Origin;
                 half4 _Lamp;
             CBUFFER_END
+            // ReactorPower sets mains loss, red pulse and standby lighting. Zero is normal power.
+            float4 _HabitationEmergency;
             // Mesh UV stores surface type and local shading. Fixtures and upholstery
             // share a material so no additional lights or shadow maps are needed.
             struct Vertex { float4 p:POSITION; half3 n:NORMAL; half4 albedo:COLOR; float2 type:TEXCOORD0; };
@@ -43,7 +45,16 @@ Shader "Last Protocol/Habitation"
                 half3 base=i.albedo;
                 float kind=round(i.type.x);
                 half ao=i.type.y;
-                if (kind==1) return half4(base*ao,1);
+                half mains=1-_HabitationEmergency.x;
+                half pulse=_HabitationEmergency.y;
+                half standby=_HabitationEmergency.z;
+                if (kind==1)
+                {
+                    // Only the overhead ring and wall lamps flash. Equipment stays on standby.
+                    if (ao>1.4 && i.world.y-_Origin.y>2.5)
+                        return half4(base*ao*mains + half3(1,.053,.023)*pulse*ao,1);
+                    return half4(base*ao*(mains+.18*standby),1);
+                }
                 float3 p=i.world-_Origin.xyz;
                 float radius=length(p.xz);
                 float2 radial=p.xz/max(.001,radius);
@@ -79,11 +90,27 @@ Shader "Last Protocol/Habitation"
                     spec+=.052*exp2(-dist*1.8);
                     ao*=SAMPLE_TEXTURE2D(_Contact,sampler_Contact,p.xz/12.4+.5).r*(1-.55*smoothstep(5.5,6.1,radius));
                 }
-                if(kind==5) light+=tint*(.23+.78*exp2(-abs(radius-3.56)*2.3));
+                if(kind==5)
+                {
+                    // Matte ceiling above the ring has no point-like specular reflection.
+                    light=half3(.193,.225,.25)+tint*(.23+.78*exp2(-abs(radius-3.56)*2.3));
+                    spec=0;
+                }
                 if(kind==6) base*=1+.036*sin(dot(p.xz,float2(102,37))+sin(p.x*3.9)*3);
                 if(kind==7) spec+=.17*shine+.083*rim*rim;
                 if(kind<3 || kind>5) ao*=lerp(.48,1,smoothstep(0,.34,p.y));
                 half3 rgb=base*light*(1+.038*grain)+tint*spec;
+                if (mains<1)
+                {
+                    float falloff=abs(radius-3.56);
+                    float ring=exp2(-falloff*falloff*.44);
+                    float ceiling=kind==5 ? 1 : saturate(dot(n,key));
+                    float pool=ring*(.09+.39*ceiling);
+                    if(kind==3) pool+=.82*exp2(-1.45*(p.y-2.53)*(p.y-2.53));
+                    half3 red=half3(1,.047,.026)*pulse;
+                    half3 reserve=base*(half3(.019,.021,.027)+standby*half3(.082,.086,.10));
+                    rgb=rgb*mains+reserve*(1-mains)+red*(base*(.075+pool)+spec*.72);
+                }
                 return half4(rgb*ao,1);
             }
             ENDHLSL
