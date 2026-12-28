@@ -341,7 +341,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
                 display.Show(page,$"Корпус             {belt.Hull}%\nТопливо            {belt.Fuel} / 200\nЭнергия            {belt.Energy}%\nУправление         Ручное\nРеактор            {(belt.Energy==100?"В норме":"Ограничение")}\nЖизнеобеспечение   В норме");
                 break;
             case "map":
-                display.Show(page,"03   Терминал управления  < Вы здесь\n             |\n            Лифт\n             |\n02   Криокамера  ---  Холл  ---  Реактор\n             |\n01   Нижняя палуба");
+                display.Show(page,"03   Терминал управления  < Вы здесь\n             |\n            Лифт\n             |\n02   Криокамера  ---  Холл\n             |\n01   Нижняя палуба  ---  Реактор");
                 break;
             case "scan":
                 display.Show(page,belt.Done ? $"Все астероиды позади.\n\nПрочность корпуса    {belt.Hull}%\nРасход топлива       {200-belt.Fuel}" : "",!belt.Done);

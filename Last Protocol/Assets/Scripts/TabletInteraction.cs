@@ -343,11 +343,12 @@ public class TabletInteraction : MonoBehaviour
             DeckUI.Panel(technicalDeck,"Passage",0,side*252,38,16,Paper);
         }
         Heading(technicalDeck,"Оранжерея",0,286,240,23,true);
+        Heading(technicalDeck,"Реактор",-122,122,168,24,true);
         Heading(technicalDeck,"Лифт",0,-58,146,25,true);
         lowerDeck=DeckUI.Box(plan,"02",0,0,740,740);
         bridge=DeckUI.Box(plan,"03",0,0,740,740);
         Draw(lowerDeck,TabletInk.Shape.Plan,0,0,740,740);
-        string[] rooms={"Реактор","Экипаж","Столовая","Каюты","Медблок","Криоотсек"};
+        string[] rooms={"Свободно","Экипаж","Столовая","Каюты","Медблок","Криоотсек"};
         for(int i=0;i<rooms.Length;i++)
         {
             float a=(90-i*60)*Mathf.Deg2Rad;

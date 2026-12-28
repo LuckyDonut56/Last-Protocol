@@ -5,6 +5,7 @@ using static ReactorPoint.Kind;
 
 public sealed class ReactorRoom : MonoBehaviour
 {
+    [SerializeField] DoorsControllers entrance;
     public Transform panel, door, cover, screw, spare, socket;
     public Transform[] stations;
     public ItemData fuse;
@@ -19,7 +20,7 @@ public sealed class ReactorRoom : MonoBehaviour
     public string Objective => Stage switch
     {
         Phase.Diagnose or Phase.SparePart or Phase.Unscrew or Phase.Insert or Phase.Balance
-            => "Восстановите работу реактора",
+            => "Восстановите работу реактора на палубе 01",
         Phase.Starting => "Восстановление питания   " + Power + "%",
         Phase.Online when Time.time < showUntil => "Питание восстановлено   100%",
         _ => null
@@ -46,15 +47,7 @@ public sealed class ReactorRoom : MonoBehaviour
     void Awake()
     {
         OpenLocker();
-        // The entrance is six metres behind the reactor, facing the central hall.
-        Vector3 entrance = transform.TransformPoint(0, 1.4f, -6.04f);
-        foreach (var frame in FindObjectsByType<DoorsControllers>())
-        {
-            if ((frame.transform.position - entrance).sqrMagnitude > 1f) continue;
-            frame.BindReactor(this);
-            return;
-        }
-        Debug.LogError("Reactor entrance not found", this);
+        entrance.BindReactor(this);
     }
 
     void Start()
