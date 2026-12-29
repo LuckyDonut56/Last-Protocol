@@ -36,6 +36,7 @@ public class LightController : MonoBehaviour
     public void StopAlarm()
     {
         isAlarmActive = false;
+        pointLight.color = new Color(.84f,.96f,1f);
         pointLight.intensity = 10f; 
     }
 }

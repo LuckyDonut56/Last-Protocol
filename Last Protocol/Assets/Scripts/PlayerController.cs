@@ -24,6 +24,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Camera playerCamera;
 
     private CharacterController characterController;
+    private VentCrawl crawl;
     private Vector3 velocity;
     private bool isGrounded;
     private float stepTimer = 0f;
@@ -35,13 +36,14 @@ public class PlayerController : MonoBehaviour
     private bool inputRun;
     private bool inputJumpPressed;
 
+    public bool RidingLift { get; set; }
     public bool IsGrounded => isGrounded;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        crawl = GetComponent<VentCrawl>();
         gameObject.AddComponent<ShipAmbience>();
-        new GameObject("Scene fade", typeof(RectTransform), typeof(SceneFade));
     }
 
     void OnEnable() => CaptureMouse();
@@ -60,16 +62,15 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         if (Time.timeScale == 0) return;
-        if (SceneFade.Waking)
-        {
-            UpdateGroundedState();
-            HandleMovement();
-            return;
-        }
         ReadInput();
         UpdateGroundedState();
 
         HandleMouseLook();
+        if (RidingLift)
+        {
+            velocity.y = 0;
+            return;
+        }
         HandleJump();
         HandleMovement();
         HandleStepSounds();
@@ -87,6 +88,7 @@ public class PlayerController : MonoBehaviour
         if (keys.aKey.isPressed || keys.leftArrowKey.isPressed) inputHorizontal--;
         inputRun = keys.leftShiftKey.isPressed;
         inputJumpPressed = keys.spaceKey.wasPressedThisFrame;
+        if (crawl && crawl.Low) inputRun = inputJumpPressed = false;
     }
 
     void UpdateGroundedState()
@@ -122,6 +124,7 @@ public class PlayerController : MonoBehaviour
         Vector3 moveDirection = transform.right * inputHorizontal + transform.forward * inputVertical;
 
         float currentSpeed = inputRun && isGrounded ? runSpeed : walkSpeed;
+        if (crawl && crawl.Low) currentSpeed = 1.1f;
 
         characterController.Move(moveDirection * currentSpeed * Time.deltaTime);
 

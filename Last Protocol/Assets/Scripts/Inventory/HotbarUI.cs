@@ -1,12 +1,54 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class HotbarUI : MonoBehaviour
 {
     public InventoryManager inventory;
-    Image[] frames, icons;
+    Image[] icons;
+    SlotView[] views;
+
+    sealed class SlotView
+    {
+        readonly Image fill;
+        readonly Image[] edges = new Image[4];
+        float amount;
+
+        public SlotView(RectTransform root)
+        {
+            var t = UITheme.Main;
+            fill = root.GetComponent<Image>();
+            for(int i=0;i<4;i++)
+            {
+                var edge = DeckUI.Panel(root,"Edge",0,0,0,0,t.disabled);
+                var anchor = i<2 ? new Vector2(.5f,i) : new Vector2(i-2,.5f);
+                edge.pivot = edge.anchorMin = edge.anchorMax = anchor;
+                edges[i]=edge.GetComponent<Image>();
+            }
+            Paint(0);
+        }
+
+        public void Update(bool selected)
+        {
+            float next=Mathf.MoveTowards(amount,selected?1:0,Time.unscaledDeltaTime/UITheme.Main.slotTime);
+            if(next!=amount) Paint(next);
+        }
+
+        void Paint(float value)
+        {
+            amount=value;
+            var t=UITheme.Main;
+            fill.color=Color.Lerp(UITheme.Alpha(t.idle,t.slotOpacity),UITheme.Alpha(t.mint,t.selectionOpacity),amount);
+            float width=Mathf.Lerp(t.border,t.activeBorder,amount);
+            for(int i=0;i<4;i++)
+            {
+                edges[i].color=Color.Lerp(t.disabled,t.mint,amount);
+                edges[i].rectTransform.sizeDelta=i<2 ? new Vector2(t.slotWidth,width) : new Vector2(width,t.slotWidth);
+            }
+        }
+    }
     TMP_Text caption;
+    RectTransform tabletHint;
     ItemData[] shown;
     int selected = -1;
 
@@ -18,21 +60,29 @@ public class HotbarUI : MonoBehaviour
         root.anchorMin = root.anchorMax = new Vector2(.5f,0);
         root.anchoredPosition = new Vector2(0,82);
         int n = inventory.slots.Length;
-        frames = new Image[n];
+        var t = UITheme.Main;
+        views = new SlotView[n];
         icons = new Image[n];
         shown = new ItemData[n];
         for (int i=0; i<n; i++)
         {
-            var frame = DeckUI.Panel(root,"Slot "+(i+1),(i-(n-1)*.5f)*87,0,76,76,Color.clear);
-            frames[i] = frame.GetComponent<Image>();
-            DeckUI.Panel(frame,"Inset",0,0,72,72,new Color(.03f,.06f,.08f,.75f));
-            var icon = DeckUI.Panel(frame,"Item",4,-4,50,50,Color.white).GetComponent<Image>();
+            var frame = DeckUI.Widget(t.slot,root,"Slot "+(i+1),(i-(n-1)*.5f)*(t.slotWidth+t.slotGap),0,t.slotWidth,t.slotWidth,Color.clear);
+            views[i] = new SlotView(frame);
+            var icon = DeckUI.Panel(frame,"Item",0,0,t.slotWidth-16,t.slotWidth-16,Color.white).GetComponent<Image>();
             icon.preserveAspect = true;
             icon.enabled = false;
             icons[i] = icon;
-            DeckUI.Label(frame,(i+1).ToString(),-25,24,20,22,16,DeckUI.Paper);
         }
-        caption = DeckUI.Label(root,"",0,74,650,40,23,DeckUI.Paper);
+        caption = DeckUI.Label(root,"",0,74,650,40,t.smallSize,DeckUI.Paper);
+        var canvas = GetComponentInParent<Canvas>().rootCanvas;
+        tabletHint = DeckUI.Box(canvas.transform,"Tablet controls",0,0,258,84);
+        tabletHint.anchorMin = tabletHint.anchorMax = tabletHint.pivot = Vector2.right;
+        tabletHint.anchoredPosition = new Vector2(-32,32);
+        DeckUI.Panel(tabletHint,"Accent",-126,0,5,84,new Color32(158,220,201,255));
+        var controls = DeckUI.Label(tabletHint,"ЛКМ — открыть\nQ — положить",11,0,236,84,24,
+            new Color32(147,213,192,255),TextAlignmentOptions.Left);
+        controls.fontStyle = FontStyles.Bold;
+        tabletHint.gameObject.SetActive(false);
     }
 
     void Update()
@@ -44,6 +94,9 @@ public class HotbarUI : MonoBehaviour
             var item = inventory.slots[selected].item;
             caption.text = item ? item.itemName : "";
         }
+        var equipped = inventory.slots[next].item;
+        bool showHint = equipped && equipped.tablet && inventory.enabled && Time.timeScale > 0;
+        if (tabletHint.gameObject.activeSelf != showHint) tabletHint.gameObject.SetActive(showHint);
         for (int i=0; i<icons.Length; i++)
         {
             var item = inventory.slots[i].item;
@@ -53,12 +106,8 @@ public class HotbarUI : MonoBehaviour
                 icons[i].sprite = item ? item.icon : null;
                 icons[i].enabled = icons[i].sprite;
             }
-            bool active = i == selected;
-            Color target = active ? DeckUI.Gold : new Color(.53f,.65f,.7f,item ? .58f : .18f);
-            float speed = Time.deltaTime*16;
-            frames[i].color = Color.Lerp(frames[i].color,target,speed);
-            var rect = frames[i].rectTransform;
-            rect.localScale = Vector3.Lerp(rect.localScale,Vector3.one*(active?1.1f:1),speed);
+            views[i].Update(i == selected);
         }
     }
 }
+

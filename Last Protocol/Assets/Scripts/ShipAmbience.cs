@@ -4,6 +4,7 @@ public sealed class ShipAmbience : MonoBehaviour
 {
     AudioSource hull, alarm, relay, strain;
     WirePuzzle puzzle;
+    ReactorRoom reactor;
     float nextCreak;
 
     AudioSource Source(string clip, float gain, Transform anchor = null, float radius = 8, bool loop = true)
@@ -31,6 +32,7 @@ public sealed class ShipAmbience : MonoBehaviour
 
     void Start()
     {
+        reactor = FindAnyObjectByType<ReactorRoom>();
         puzzle = FindAnyObjectByType<WirePuzzle>(FindObjectsInactive.Include);
         var panel = FindAnyObjectByType<PanelCloseupController>();
         hull = Source("Hull", .19f);
@@ -47,7 +49,7 @@ public sealed class ShipAmbience : MonoBehaviour
 
     void Update()
     {
-        if (puzzle && puzzle.IsSolved && alarm)
+        if (alarm && ((puzzle && puzzle.IsSolved) || (reactor && reactor.Power==100)))
         {
             alarm.volume = Mathf.MoveTowards(alarm.volume, 0, Time.deltaTime*.1f);
             relay.volume = Mathf.MoveTowards(relay.volume, .025f, Time.deltaTime*.1f);

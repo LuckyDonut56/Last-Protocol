@@ -27,7 +27,7 @@ public static class Preferences
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        AudioListener.volume = scene.name == "SampleScene" ? 0 : Level;
+        AudioListener.volume = Level;
         if (scene.name == "SampleScene" &&
             System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-frameStats") >= 0)
             new GameObject("Frame statistics").AddComponent<FrameStats>();

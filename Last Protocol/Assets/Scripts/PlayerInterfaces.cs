@@ -9,8 +9,14 @@ public class PlayerInterfaces : MonoBehaviour
     Camera playerCamera;
     InteractionOutline outline;
     MonoBehaviour focus;
-    TextMeshProUGUI hint;
+    GameObject hint;
+    TMP_Text toolHint, actionLabel;
     WirePuzzle puzzle;
+    FlightTerminal flight;
+    ReactorRoom reactor;
+    TabletInteraction tablet;
+    RectTransform objective;
+    TMP_Text objectiveLabel;
 
     void Start()
     {
@@ -26,22 +32,43 @@ public class PlayerInterfaces : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920,1080);
         scaler.matchWidthOrHeight = 1;
-        hint = new GameObject("Action", typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        hint.transform.SetParent(hud.transform, false);
-        hint.rectTransform.sizeDelta = new Vector2(360,48);
-        hint.rectTransform.anchoredPosition = Vector2.down * 62;
-        hint.alignment = TextAlignmentOptions.Center;
-        hint.raycastTarget = false;
-        hint.fontSize = 25;
-        hint.fontStyle = FontStyles.Bold;
-        hint.outlineWidth = .22f;
-        hint.enabled = false;
+        var t = UITheme.Main;
+        var row = DeckUI.Panel(hud.transform,"Interaction",0,-72,226,50,UITheme.Alpha(t.background,.86f));
+        DeckUI.Panel(row,"Key",-81,0,64,50,t.mint);
+        DeckUI.Label(row,"[E]",-81,0,64,50,t.smallSize,t.ink).font = t.Numbers;
+        actionLabel = DeckUI.Label(row,"",32,0,162,50,t.smallSize,t.paper);
+        actionLabel.enableAutoSizing = true;
+        actionLabel.fontSizeMin = 16;
+        actionLabel.fontSizeMax = t.smallSize;
+        hint = row.gameObject;
+        hint.SetActive(false);
+        toolHint = DeckUI.Label(hud.transform,"",0,-72,440,50,t.smallSize,t.mint);
+        toolHint.gameObject.SetActive(false);
+        flight = FindAnyObjectByType<FlightTerminal>();
+        reactor = FindAnyObjectByType<ReactorRoom>();
+        tablet = FindAnyObjectByType<TabletInteraction>();
+        objective = DeckUI.Box(hud.transform,"Access objective",0,0,660,48);
+        objective.anchorMin = objective.anchorMax = objective.pivot = Vector2.up;
+        objective.anchoredPosition = new Vector2(32,-32);
+        DeckUI.Panel(objective,"Accent",-327,0,5,48,new Color32(158,220,201,255));
+        objectiveLabel = DeckUI.Label(objective,"",11,0,638,48,24,new Color32(147,213,192,255),TextAlignmentOptions.Left);
+        objectiveLabel.fontStyle = FontStyles.Bold;
+        objective.gameObject.SetActive(false);
+    }
+
+    void LateUpdate()
+    {
+        bool showGoal = Time.timeScale>0 || (tablet && tablet.IsOpen && !tablet.IsUnlocked);
+        string goal = flight && !FlightTerminal.Active && (!reactor || !reactor.Inspecting) && showGoal
+            ? flight.Objective : null;
+        objective.gameObject.SetActive(goal!=null);
+        if(goal!=null) objectiveLabel.text=goal;
     }
 
     void Update()
     {
         var eye = playerCamera.transform;
-        if (SceneFade.Waking || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
+        if (Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked ||
             !Physics.Raycast(eye.position, eye.forward, out var hit, interactDistance))
         {
             Clear();
@@ -51,6 +78,9 @@ public class PlayerInterfaces : MonoBehaviour
         var action = hit.collider.GetComponentInParent<IInteractable>();
         var target = action as MonoBehaviour;
         if (!target || !target.isActiveAndEnabled ||
+            (target is LiftButton button && !button.Available) ||
+            (target is ReactorPoint point && !point.Available) ||
+            (target is VentExit exit && !exit.CanKick) ||
             (target is PanelCloseupController && puzzle && puzzle.IsSolved))
         {
             Clear();
@@ -61,18 +91,29 @@ public class PlayerInterfaces : MonoBehaviour
         {
             focus = target;
             outline.SetTarget(target);
-            string verb = target switch
-            {
-                ItemPickup => "Pick up",
-                PanelDoorOpener door => door.IsOpen ? "Close" : "Open",
-                TabletUse => "Use",
-                _ => "Inspect"
-            };
-            hint.text = "<color=#E5B94F>[E]</color>  " + verb;
-            hint.enabled = true;
         }
+        actionLabel.text = target switch
+        {
+            LiftButton lift => lift.Label,
+            ReactorPoint station => station.ActionLabel,
+            VentExit => "Выбить",
+            TabletUse or ItemPickup => "Взять",
+            EngineerLaptop => "Ноутбук",
+            PanelDoorOpener door => door.IsOpen ? "Закрыть" : "Открыть",
+            Photo or VentCover => "Осмотреть",
+            _ => "Открыть"
+        };
 
-        if (Keyboard.current?.eKey.wasPressedThisFrame == true)
+        string message = target is VentCover vent ? vent.ToolHint : null;
+        if (target is LiftButton key) message = key.Hint;
+        if (target is ReactorPoint control) message = control.Hint;
+        if (target is FlightTerminal terminal) terminal.Discover();
+        if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
+            message = "Инвентарь заполнен";
+        hint.SetActive(message == null);
+        toolHint.gameObject.SetActive(message != null);
+        if (message != null) toolHint.text = message;
+        else if (Keyboard.current?.eKey.wasPressedThisFrame == true)
         {
             Clear();
             action.Interact();
@@ -84,9 +125,11 @@ public class PlayerInterfaces : MonoBehaviour
     void Clear()
     {
         focus = null;
-        if (hint) hint.enabled = false;
+        if (hint) hint.SetActive(false);
+        if (toolHint) toolHint.gameObject.SetActive(false);
     }
 
     void OnDisable() => Clear();
     void OnDestroy() => outline?.Dispose();
 }
+

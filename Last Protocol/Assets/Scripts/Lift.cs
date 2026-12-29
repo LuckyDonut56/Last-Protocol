@@ -1,199 +1,79 @@
-using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CircularElevator : MonoBehaviour
 {
-    [Header("movement points")]
-    [SerializeField] private Transform bottomPoint;
-    [SerializeField] private Transform topPoint;
+    [SerializeField] Transform lowerPoint, bottomPoint, topPoint;
+    [SerializeField] float elevatorSpeed = 2f;
+    [SerializeField] AudioSource elevatorAudio;
 
-    [Header("Settings")]
-    [SerializeField] private float elevatorSpeed = 2f;
-    [SerializeField] private float raiseDelay = 0.5f;
-    [SerializeField] private float lowerDelay = 1f;
+    Rigidbody platform;
+    PlayerController player;
+    CharacterController body;
+    LiftButton[] buttons;
+    Vector3 passengerOffset;
+    int deck = 1, destination;
+    bool moving;
 
-    [Header("Player")]
-    [SerializeField] private string playerTag = "Player";
+    Vector3 Stop(int index) => (index == 0 ? lowerPoint : index == 1 ? bottomPoint : topPoint).position;
 
-    [Header("Audio")]
-    [SerializeField] private AudioSource elevatorAudio;
-
-    private CharacterController currentPlayer;
-
-    private MeshCollider platformCollider;
-    private Rigidbody rb;
-
-    private Coroutine elevatorRoutine;
-
-    private Vector3 previousPosition;
-
-    private bool isAtTop;
-    private bool isMoving;
-    private bool canActivate = true;
-
-    private void Awake()
+    void Start()
     {
-        platformCollider = GetComponent<MeshCollider>();
-        rb = GetComponent<Rigidbody>();
-
-        platformCollider.isTrigger = false;
+        platform = GetComponent<Rigidbody>();
+        player = FindAnyObjectByType<PlayerController>();
+        body = player.GetComponent<CharacterController>();
+        buttons = GetComponentsInChildren<LiftButton>();
+        platform.position = Stop(deck);
+        UpdateButtons();
     }
 
-    private void Start()
+    public bool CanMove(int direction) => !moving && deck + direction >= 0 && deck + direction <= 2;
+
+    public bool OnBoard()
     {
-        if (bottomPoint == null || topPoint == null)
+        if (!body || !body.enabled || !body.isGrounded) return false;
+        var center = body.bounds.center;
+        var offset = center - platform.position;
+        offset.y = 0;
+        return offset.magnitude + body.radius <= 1.36f &&
+            Physics.Raycast(center, Vector3.down, out var hit, body.height / 2 + .2f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.rigidbody == platform;
+    }
+
+    public void Travel(int direction)
+    {
+        if (!CanMove(direction) || !OnBoard()) return;
+        destination = deck + direction;
+        passengerOffset = body.transform.position - platform.position;
+        moving = player.RidingLift = true;
+        UpdateButtons();
+        if (elevatorAudio) elevatorAudio.Play();
+    }
+
+    void UpdateButtons()
+    {
+        foreach (var button in buttons) button.Refresh();
+    }
+
+    void FixedUpdate()
+    {
+        if (!moving) return;
+        Vector3 target = Stop(destination);
+        if (platform.position != target)
         {
-            enabled = false;
+            platform.MovePosition(Vector3.MoveTowards(platform.position, target, elevatorSpeed * Time.fixedDeltaTime));
             return;
         }
-
-        rb.position = bottomPoint.position;
-
-        previousPosition = transform.position;
+        platform.position = target;
+        body.transform.position = target + passengerOffset;
+        deck = destination;
+        moving = player.RidingLift = false;
+        UpdateButtons();
+        if (elevatorAudio) elevatorAudio.Stop();
     }
 
-    private void OnTriggerStay(Collider other)
+    void LateUpdate()
     {
-        if (!other.CompareTag(playerTag))
-            return;
-
-        CharacterController controller = other.GetComponent<CharacterController>();
-
-        if (controller == null)
-            return;
-
-        if (!IsStandingOnPlatform(controller))
-        {
-            if (currentPlayer == controller && !isMoving)
-            {
-                currentPlayer = null;
-                canActivate = true;
-            }
-
-            return;
-        }
-
-        if (currentPlayer == controller)
-            return;
-
-        if (!canActivate || isMoving)
-            return;
-
-        currentPlayer = controller;
-        canActivate = false;
-
-        if (isAtTop)
-            StartElevatorRoutine(LowerElevator());
-        else
-            StartElevatorRoutine(RaiseElevator());
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        CharacterController controller = other.GetComponent<CharacterController>();
-
-        if (controller == null)
-            controller = other.GetComponentInParent<CharacterController>();
-
-        if (controller == null || currentPlayer != controller)
-            return;
-
-        currentPlayer = null;
-        canActivate = true;
-    }
-
-    private bool IsStandingOnPlatform(CharacterController controller)
-    {
-        if (controller == null)
-            return false;
-
-        Vector3 origin = controller.bounds.center;
-
-        float distance = controller.height * 0.5f + 0.6f;
-
-        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            return hit.collider == platformCollider;
-
-        return false;
-    }
-
-    private IEnumerator RaiseElevator()
-    {
-        isMoving = true;
-
-        yield return new WaitForSeconds(raiseDelay);
-
-        if (currentPlayer == null)
-        {
-            isMoving = false;
-            canActivate = true;
-            elevatorRoutine = null;
-            yield break;
-        }
-
-        elevatorAudio.Play();
-
-        while (Vector3.Distance(rb.position, topPoint.position) > 0.01f)
-        {
-            Vector3 nextPosition = Vector3.MoveTowards(rb.position, topPoint.position, elevatorSpeed * Time.fixedDeltaTime);
-            rb.MovePosition(nextPosition);
-
-            yield return new WaitForFixedUpdate();
-        }
-
-        rb.position = topPoint.position;
-
-        isAtTop = true;
-        isMoving = false;
-        elevatorRoutine = null;
-    }
-
-    private IEnumerator LowerElevator()
-    {
-        isMoving = true;
-
-        yield return new WaitForSeconds(lowerDelay);
-
-        if (currentPlayer == null)
-        {
-            isMoving = false;
-            canActivate = true;
-            elevatorRoutine = null;
-            yield break;
-        }
-
-        elevatorAudio.Play();
-
-        while (Vector3.Distance(rb.position, bottomPoint.position) > 0.01f)
-        {
-            Vector3 nextPosition = Vector3.MoveTowards(rb.position, bottomPoint.position, elevatorSpeed * Time.fixedDeltaTime);
-            rb.MovePosition(nextPosition);
-
-            yield return new WaitForFixedUpdate();
-        }
-
-        rb.position = bottomPoint.position;
-
-        isAtTop = false;
-        isMoving = false;
-        elevatorRoutine = null;
-    }
-
-    private void StartElevatorRoutine(IEnumerator routine)
-    {
-        if (elevatorRoutine != null)
-            StopCoroutine(elevatorRoutine);
-
-        elevatorRoutine = StartCoroutine(routine);
-    }
-
-    private void LateUpdate()
-    {
-        Vector3 platformDelta = transform.position - previousPosition;
-
-        if (currentPlayer != null && currentPlayer.enabled)
-            currentPlayer.Move(platformDelta);
-
-        previousPosition = transform.position;
+        // Follow the interpolated platform, including while the inventory is open.
+        if (moving) body.transform.position = transform.position + passengerOffset;
     }
 }

@@ -6,6 +6,7 @@ public class ItemData : ScriptableObject
     [Header("Information")]
     public string itemName;
     public Sprite icon;
+    [System.NonSerialized] public TabletUse tablet;
 
     [Header("Prefabs")]
     public GameObject worldPrefab;

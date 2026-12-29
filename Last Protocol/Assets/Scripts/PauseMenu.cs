@@ -15,16 +15,22 @@ public class PauseMenu : MonoBehaviour
     void CloseSettings()
     {
         PlayerPrefs.Save();
+        options.SetActive(false);
         Destroy(options);
         pausePanel.SetActive(true);
+        pausePanel.transform.Find("SettingsButton").GetComponent<UnityEngine.UI.Button>().Select();
     }
 
     private void Start()
     {
+        DeckUI.StyleMenu(pausePanel.transform);
+        pausePanel.GetComponent<UnityEngine.UI.Image>().color = UITheme.Alpha(UITheme.Main.background,UITheme.Main.pauseOpacity);
         var back = pausePanel.transform.Find("MainMenuButton").GetComponent<RectTransform>();
+        pausePanel.transform.Find("ResumeButton").GetComponentInChildren<TMPro.TMP_Text>(true).text = "ПРОДОЛЖИТЬ";
+        back.GetComponentInChildren<TMPro.TMP_Text>(true).text = "ГЛАВНОЕ МЕНЮ";
         var settings = Instantiate(back,back.parent);
         settings.name = "SettingsButton";
-        settings.GetComponentInChildren<TMPro.TMP_Text>(true).text = "SETTINGS";
+        settings.GetComponentInChildren<TMPro.TMP_Text>(true).text = "НАСТРОЙКИ";
         back.anchoredPosition += Vector2.down * 90;
         var button = settings.GetComponent<UnityEngine.UI.Button>();
         button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
@@ -37,10 +43,12 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (SceneFade.Waking || pausePanel == null || Keyboard.current == null ||
+        if (pausePanel == null || Keyboard.current == null ||
             !Keyboard.current.escapeKey.wasPressedThisFrame)
             return;
 
+        if (FlightTerminal.Active) { FlightTerminal.Active.Close(); return; }
+        if (EngineerLaptop.Active) { EngineerLaptop.Active.Close(); return; }
         if (options) { CloseSettings(); return; }
         // Пазл — закрыть по Escape
         if (puzzlePanel != null && puzzlePanel.IsOpen)
@@ -75,6 +83,7 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = true;
         if (playerHud) playerHud.enabled = false;
         pausePanel.SetActive(true);
+        pausePanel.transform.Find("ResumeButton").GetComponent<UnityEngine.UI.Button>().Select();
         Time.timeScale = 0f;
     }
 

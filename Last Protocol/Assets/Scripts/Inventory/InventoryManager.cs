@@ -33,7 +33,7 @@ public class InventoryManager : MonoBehaviour
     private void Update()
     {
         var keys = Keyboard.current;
-        if (SceneFade.Waking || keys == null || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked) return;
+        if (keys == null || Time.timeScale == 0 || Cursor.lockState != CursorLockMode.Locked) return;
         for (int i = 0; i < slots.Length && i < 9; i++)
             if (keys[Key.Digit1 + i].wasPressedThisFrame)
                 SelectSlot(i);
@@ -47,6 +47,11 @@ public class InventoryManager : MonoBehaviour
 
         if (keys.qKey.wasPressedThisFrame)
             RemoveSelectedItem();
+        else if (Mouse.current?.leftButton.wasPressedThisFrame == true)
+        {
+            var item = slots[selectedSlot].item;
+            if (item && item.tablet) item.tablet.OpenCarried();
+        }
     }
 
     public bool AddItem(ItemData item)
@@ -99,8 +104,20 @@ public class InventoryManager : MonoBehaviour
         //currentItem.transform.localRotation = Quaternion.identity;
     }
 
+    public bool Consume(ItemData item)
+    {
+        int index = System.Array.FindIndex(slots, slot => slot.item == item);
+        if (!item || index < 0) return false;
+        slots[index].Clear();
+        if (index == selectedSlot) EquipSelectedItem();
+        return true;
+    }
+
     public void RemoveSelectedItem()
     {
+        var item = slots[selectedSlot].item;
+        if (item && item.tablet && !item.tablet.TryDrop()) return;
+        if (item && !item.tablet && FindAnyObjectByType<ReactorRoom>() is ReactorRoom reactor && reactor.Needs(item)) return;
         slots[selectedSlot].Clear();
         EquipSelectedItem();
     }

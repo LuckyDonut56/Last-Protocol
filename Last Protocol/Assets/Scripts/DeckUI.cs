@@ -5,10 +5,34 @@ using UnityEngine.Events;
 
 public static class DeckUI
 {
-    public static readonly Color Gold = new Color32(229,185,79,255);
-    public static readonly Color Paper = new Color32(230,237,235,255);
-    public static readonly Color Ink = new Color32(10,19,24,248);
-    static TMP_FontAsset mono;
+    public static UITheme Theme => UITheme.Main;
+    public static Color Paper => Theme.paper;
+
+    public static RectTransform Widget(RectTransform prefab, Transform parent, string name,
+        float x,float y,float w,float h,Color color)
+    {
+        var r = Object.Instantiate(prefab,parent,false);
+        r.name = name;
+        r.sizeDelta = new Vector2(w,h);
+        r.anchoredPosition = new Vector2(x,y);
+        r.GetComponent<Image>().color = color;
+        return r;
+    }
+
+    public static void StyleMenu(Transform root)
+    {
+        var title = root.Find("GameTitle")?.GetComponent<TMP_Text>();
+        if (title)
+        {
+            title.font = Theme.Heading;
+            title.fontStyle = FontStyles.Normal;
+            title.color = Paper;
+            title.enableAutoSizing = false;
+            title.fontSize = Theme.titleSize;
+        }
+        foreach (var key in new[]{"SystemLabel","TerminalPanel","Build","Rule"})
+            root.Find(key)?.gameObject.SetActive(false);
+    }
 
     public static RectTransform Box(Transform parent, string name, float x, float y, float w, float h)
     {
@@ -41,11 +65,8 @@ public static class DeckUI
     public static TMP_Text Label(Transform parent,string text,float x,float y,float w,float h,
         float size,Color color,TextAlignmentOptions alignment = TextAlignmentOptions.Center)
     {
-        if (!mono)
-            foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
-                if (t.font && t.font.name.StartsWith("IBMPlexMono")) { mono = t.font; break; }
         var label = Box(parent,"Label",x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-        if (mono) label.font = mono;
+        label.font = Theme.Body;
         label.fontSize = size;
         label.color = color;
         label.text = text;
@@ -56,10 +77,10 @@ public static class DeckUI
 
     public static Button Action(Transform parent,string text,float x,float y,float w,UnityAction click)
     {
-        var r = Panel(parent,text,x,y,w,62,Color.clear);
+        var r = Widget(Theme.button,parent,text,x,y,w,62,Color.clear);
         var image = r.GetComponent<Image>();
         image.raycastTarget = true;
-        var button = r.gameObject.AddComponent<Button>();
+        var button = r.GetComponent<Button>();
         button.targetGraphic = image;
         button.transition = Selectable.Transition.None;
         Label(r,text,0,0,w,60,27,Paper);
