@@ -122,11 +122,11 @@ public sealed class ReactorRoom : MonoBehaviour
         }
         var bracket=new GameObject("Power switch");
         bracket.transform.SetParent(panel,false);
-        bracket.transform.localPosition=new Vector3(.51f,0,-.054f);
+        bracket.transform.localPosition=new Vector3(.584f,-.015f,-.19f);
         bracket.AddComponent<ReactorPoint>().kind=Lever;
         var box=bracket.AddComponent<BoxCollider>();
-        box.center=Vector3.back*.1f;
-        box.size=new Vector3(.32f,.62f,.36f);
+        box.center=Vector3.back*.055f;
+        box.size=new Vector3(.25f,.54f,.36f);
         var mount=new GameObject("Switch light");
         var lamp=mount.AddComponent<Light>();
         lamp.type=LightType.Point;
@@ -137,24 +137,32 @@ public sealed class ReactorRoom : MonoBehaviour
         mount.transform.SetParent(bracket.transform,false);
         mount.transform.localPosition=new Vector3(-.21f,.32f,-.54f);
         var steel=screw.GetComponent<Renderer>().sharedMaterial;
-        var paint=cover.GetComponent<Renderer>().sharedMaterials;
-        void Part(Transform parent,Vector3 pos,Vector3 size,Material mat)
-        {
-            var part=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            part.GetComponent<Collider>().enabled=false;
-            part.transform.SetParent(parent,false);
-            part.transform.localPosition=pos;
-            part.transform.localScale=size;
-            part.GetComponent<Renderer>().sharedMaterial=mat;
-        }
-        Part(bracket.transform,Vector3.zero,new Vector3(.29f,.56f,.14f),paint[0]);
-        Part(bracket.transform,Vector3.back*.076f,new Vector3(.07f,.44f,.02f),paint[1]);
+        var wheel=stations[0].Find("Valve wheel").GetComponent<Renderer>();
+        var yellow=System.Array.Find(wheel.sharedMaterials,m=>m.name=="Valve yellow");
         lever=new GameObject("Handle").transform;
         lever.SetParent(bracket.transform,false);
-        lever.localPosition=Vector3.back*.08f;
         lever.localRotation=Quaternion.Euler(-52,0,0);
-        Part(lever,Vector3.back*.12f,new Vector3(.038f,.038f,.24f),steel);
-        Part(lever,Vector3.back*.245f,new Vector3(.26f,.068f,.068f),paint[1]);
+
+        // Only the moving assembly rotates. The recessed slide belongs to the console mesh.
+        void Rod(string name,Vector3 position,Vector3 axis,float diameter,float length,Material material)
+        {
+            var part=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            part.name=name;
+            part.GetComponent<Collider>().enabled=false;
+            part.transform.SetParent(lever,false);
+            part.transform.localPosition=position;
+            part.transform.localRotation=Quaternion.FromToRotation(Vector3.up,axis);
+            part.transform.localScale=new Vector3(diameter,length*.5f,diameter);
+            part.GetComponent<Renderer>().sharedMaterial=material;
+        }
+        var grip=Vector3.back*.205f;
+        Rod("Pivot",Vector3.zero,Vector3.right,.062f,.068f,steel);
+        Rod("Shaft",grip*.5f,Vector3.back,.025f,.205f,yellow);
+        Rod("Bushing",Vector3.back*.041f,Vector3.back,.035f,.043f,steel);
+        Rod("Grip",grip,Vector3.right,.055f,.155f,yellow);
+        Rod("Collar",grip,Vector3.right,.062f,.025f,yellow);
+        Rod("Left cap",grip+Vector3.left*.084f,Vector3.right,.059f,.015f,steel);
+        Rod("Right cap",grip+Vector3.right*.084f,Vector3.right,.059f,.015f,steel);
     }
 
     public bool Available(ReactorPoint p)
