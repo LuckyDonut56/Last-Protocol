@@ -17,6 +17,7 @@ public sealed class ServerRoom : MonoBehaviour
     public bool HasWrench => Has(wrench);
     public bool HasDriver => Has(driver);
     public bool HasSpare => Has(spare);
+    public bool ImagerDocked => imager && imager.Docked;
     public bool HasMeter => System.Array.Exists(Bag.slots,s=>s.item && s.item.meter);
     public int BootCount {get;private set;}
     public ServerPoint.Kind View {get;private set;}
@@ -40,6 +41,8 @@ public sealed class ServerRoom : MonoBehaviour
     };
 
     InventoryManager Bag=>InventoryManager.Instance;
+    [SerializeField] Transform spareMount;
+    ThermalImager imager;
     ReactorRoom reactor;
     PlayerController player;
     ItemData driver,wrench,spare,block;
@@ -106,9 +109,9 @@ public sealed class ServerRoom : MonoBehaviour
         Box(breaker,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
         benchUnit=bench.Find("Spare module").gameObject;
         benchUnit.SetActive(false);
-        var tools=FindAnyObjectByType<ThermalImager>().transform.parent.parent;
+        imager=FindAnyObjectByType<ThermalImager>();
         wrenchPoint=MakeWrench(bench);
-        sparePoint=MakeSpare(tools);
+        sparePoint=MakeSpare(spareMount);
         for(int i=0;i<6;i++)
         {
             var rack=transform.Find("SRV-0"+(i+1));
@@ -184,17 +187,14 @@ public sealed class ServerRoom : MonoBehaviour
         Box(t,Vector3.zero,new Vector3(.165f,.064f,.51f));
         return Point(t,Wrench);
     }
-    ServerPoint MakeSpare(Transform rack)
+    ServerPoint MakeSpare(Transform t)
     {
-        var t=new GameObject("Power cartridge").transform;
-        t.SetParent(rack,false);
-        t.localPosition=new Vector3(-.49f,1.43f,-.571f);
         Detail(t,Vector3.zero,new Vector3(.414f,.243f,.196f),graphite);
         for(int i=-4;i<=4;i++)
             Detail(t,new Vector3(i*.031f,0,-.105f),new Vector3(.014f,.183f,.041f),steel);
         foreach(int side in new[]{-1,1})
             Detail(t,new Vector3(side*.179f,0,-.112f),new Vector3(.039f,.206f,.047f),orange);
-        Box(t,Vector3.zero,new Vector3(.42f,.25f,.26f));
+        Box(t,Vector3.back*.019f,new Vector3(.42f,.243f,.236f));
         return Point(t,Spare);
     }
 

@@ -1,0 +1,105 @@
+Shader "Last Protocol/Airlock"
+{
+    Properties
+    {
+        [HideInInspector] _Dst ("Destination blend", Float) = 0
+        [HideInInspector] _Depth ("Write depth", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
+        Pass
+        {
+            Cull Off
+            Blend SrcAlpha [_Dst]
+            ZWrite [_Depth]
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.5
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            float4 _HabitationEmergency;
+
+            // UV0 carries finish index and baked occlusion, UV1 is in room space.
+            struct Input { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; float3 room:TEXCOORD1; };
+            struct Data { float4 p:SV_POSITION; float3 view:TEXCOORD0; float3 n:TEXCOORD1; float2 uv:TEXCOORD2; float3 room:TEXCOORD3; };
+            half3 Finish(int k)
+            {
+                if(k==0) return half3(0.79692, 0.73720, 0.65237);
+                if(k==1) return half3(0.57955, 0.54180, 0.47618);
+                if(k==2) return half3(0.48777, 0.45346, 0.39929);
+                if(k==3) return half3(0.18355, 0.16044, 0.13321);
+                if(k==4) return half3(0.05284, 0.04943, 0.05284);
+                if(k==5) return half3(0.00503, 0.00456, 0.00552);
+                if(k==6) return half3(0.22714, 0.50543, 0.38891);
+                if(k==7) return half3(0.83553, 0.47618, 0.02422);
+                if(k==8) return half3(0.77423, 0.19046, 0.02201);
+                if(k==9) return half3(0.51740, 0.03703, 0.01431);
+                if(k==10) return half3(0.02310, 0.02095, 0.02201);
+                if(k==11) return half3(0.14198, 0.13610, 0.12753);
+                if(k==12) return half3(0.86714, 0.80456, 0.70830);
+                if(k==13) return half3(0.29322, 0.08690, 0.01113);
+                if(k==14) return half3(1.00000, 0.94896, 0.89938);
+                if(k==15) return half3(1.00000, 0.95737, 0.93228);
+                if(k==16) return half3(0.76674, 0.92399, 1.00000);
+                if(k==17) return half3(0.00026, 0.01891, 0.01794);
+                if(k==18) return half3(0.22714, 0.94060, 0.61207);
+                if(k==19) return half3(1.00000, 0.55423, 0.04943);
+                if(k==20) return half3(0.59244, 1.00000, 0.75930);
+                if(k==21) return half3(0.37868, 0.57316, 0.57955);
+                if(k==22) return half3(0.17677, 1.00000, 0.62534);
+                if(k==23) return half3(0.12753, 0.11392, 0.10616);
+                if(k==24) return half3(0.73720, 0.68703, 0.61869);
+                if(k==25) return half3(0.06973, 0.06003, 0.05459);
+                return half3(.25,.25,.25);
+            }
+            Data Vert(Input v)
+            {
+                Data o;
+                float3 w=TransformObjectToWorld(v.p.xyz);
+                o.p=TransformWorldToHClip(w);
+                o.view=GetWorldSpaceViewDir(w);
+                o.n=TransformObjectToWorldNormal(v.n);
+                o.uv=v.uv;
+                o.room=v.room;
+                return o;
+            }
+            half4 Frag(Data i):SV_Target
+            {
+                float3 p=i.room, v=SafeNormalize(i.view), n=SafeNormalize(i.n);
+                float3 r=reflect(-v,n);
+                float rim=pow(1-saturate(abs(dot(n,v))),4);
+                int k=(int)round(i.uv.x);
+                half3 paint=Finish(k);
+                float inner=smoothstep(13.18,13.85,p.z);
+                half3 normalLight=lerp(half3(1,.967,.92),half3(.66,.83,1),inner);
+                half3 emergency=lerp(half3(1,.036,.012),half3(.16,.42,.67),inner);
+                half3 lightColor=lerp(normalLight,emergency*_HabitationEmergency.y+.026*_HabitationEmergency.z,_HabitationEmergency.x);
+                float strip=smoothstep(.88,.97,cos(19*r.y))*smoothstep(.15,.24,r.y);
+                if(k==21) return half4((paint*.66+strip*.42)*lightColor,.096+rim*.36+strip*.09);
+                if(k>=14 && k<=16) return half4(paint*lightColor*1.65,1);
+                if(k>=17 && k<=22) return half4(paint*(1-.80*_HabitationEmergency.x*(1-_HabitationEmergency.z)),1);
+
+                float grain=frac(52.982*frac(dot(i.p.xy,float2(.06711,.005837))))-.5;
+                float diffuse=.57+.35*n.y+.20*max(0,dot(n,normalize(float3(.45,.7,.52))));
+                float spec=.036*rim+.032*pow(saturate(r.y),9);
+                if(k==2 || k==3 || k==25) spec+=.25*pow(saturate(r.y),12)+.13*strip+.12*rim;
+                if(k==13)
+                {
+                    paint=lerp(half3(.07,.025,.008),half3(.96,.51,.11),saturate(.38+r.y*.77));
+                    spec+=.8*strip+.21*rim;
+                }
+                if(k==23)
+                {
+                    float2 seam=abs(frac(p.xz+.5)-.5);
+                    float2 fade=smoothstep(0,.003+fwidth(p.xz),seam);
+                    paint*=.64+.36*min(fade.x,fade.y);
+                    spec+=.055*pow(saturate(cos(3.2*p.x)),6);
+                }
+                half3 lit=paint*diffuse*(1+grain*(k==12?.105:.036))+spec;
+                return half4(lit*lightColor*i.uv.y,1);
+            }
+            ENDHLSL
+        }
+    }
+}
