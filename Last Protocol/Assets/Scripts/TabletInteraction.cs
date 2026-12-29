@@ -25,14 +25,15 @@ public class TabletInteraction : MonoBehaviour
     GraphicRaycaster raycaster;
     bool lowering;
     TabletUse owner;
-    readonly GameObject[] pages = new GameObject[3];
-    readonly GameObject[] indicators = new GameObject[3];
+    readonly GameObject[] pages = new GameObject[4];
+    GameObject home, navigation, manualIcon;
+    EngineeringManual manual;
+    public bool HasManual => manual != null;
     readonly Color accent = new Color32(22,125,104,255);
     RectTransform marker, lowerDeck, bridge, technicalDeck;
     TMP_Text deckName, clock;
     TMP_FontAsset displayFont;
     int lastMinute = -1;
-    readonly TMP_Text[] tabs = new TMP_Text[3];
     static readonly Color Paper = new Color32(244,245,242,255);
     static readonly Color Muted = new Color32(113,129,124,255);
     static readonly Color Rule = new Color32(214,222,219,255);
@@ -145,7 +146,7 @@ public class TabletInteraction : MonoBehaviour
         DeckUI.Panel(padlock,"Inset",0,-7,25,18,Color.white);
     }
 
-    static void Bind(Graphic graphic,UnityEngine.Events.UnityAction action,Color normal)
+    internal static void Bind(Graphic graphic,UnityEngine.Events.UnityAction action,Color normal)
     {
         graphic.raycastTarget = true;
         graphic.color = Color.white;
@@ -214,7 +215,7 @@ public class TabletInteraction : MonoBehaviour
             statusText.gameObject.SetActive(false);
             header.gameObject.SetActive(false);
             card.Find("Lock").gameObject.SetActive(false);
-            BuildSections();
+            BuildApps();
             return;
         }
 
@@ -251,6 +252,10 @@ public class TabletInteraction : MonoBehaviour
     {
         var t = DeckUI.Label(parent,value,0,y,736,114,31,TextColor,TextAlignmentOptions.TopLeft);
         t.font = tabletFont;
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 26;
+        t.fontSizeMax = 31;
         t.lineSpacing = 10;
     }
 
@@ -261,7 +266,7 @@ public class TabletInteraction : MonoBehaviour
         ink.raycastTarget = false;
     }
 
-    void BuildSections()
+    void BuildApps()
     {
         displayFont = TMP_FontAsset.CreateFontAsset(Resources.Load<Font>("Protocol/Unbounded"));
         card.GetComponent<Image>().color = Paper;
@@ -270,17 +275,29 @@ public class TabletInteraction : MonoBehaviour
         Bind(close.GetComponent<Image>(),Close,Color.clear);
         Line(close,0,0,32,45);
         Line(close,0,0,32,-45);
-        string[] names = {"Авторизация","Карта","Сообщения"};
-        DeckUI.Panel(card,"Divider",0,367,736,2,Rule);
-        for(int i=0;i<3;i++)
+        home=DeckUI.Box(card,"Home",0,0,840,1080).gameObject;
+        Heading(home.transform,"Капитан Орлов",0,331,736,59);
+        Heading(home.transform,"КОВЧЕГ   /   ЛИЧНЫЙ ПЛАНШЕТ",0,411,736,21).color=accent;
+        DeckUI.Panel(home.transform,"Divider",0,245,736,2,Rule);
+        navigation=DeckUI.Box(card,"Navigation",0,414,736,80).gameObject;
+        var back=DeckUI.Panel(navigation.transform,"Home button",-240,0,256,74,Mint);
+        Heading(back,"На главный",0,0,236,24,true);
+        Bind(back.GetComponent<Image>(),()=>OpenApp(-1),Mint);
+        string[] names = {"Авторизация","Карта","Сообщения","Справочник"};
+        var icons=new[]{TabletInk.Shape.Badge,TabletInk.Shape.Compass,TabletInk.Shape.Mail,TabletInk.Shape.Book};
+        Color[] colors={Mint,new Color32(207,225,244,255),new Color32(250,223,193,255),new Color32(221,215,244,255)};
+        for(int i=0;i<names.Length;i++)
         {
             int index=i;
-            var tab=DeckUI.Panel(card,names[i],(i-1)*245,411,245,80,Paper);
-            Bind(tab.GetComponent<Image>(),()=>SelectSection(index),Paper);
-            tabs[i]=Heading(tab,names[i],0,0,238,27,true);
-            indicators[i]=DeckUI.Panel(tab,"Selected",0,-43,245,6,accent).gameObject;
+            var app=DeckUI.Panel(home.transform,names[i],i%2==0?-190:190,71-309*(i/2),350,277,Color.white);
+            Bind(app.GetComponent<Image>(),()=>OpenApp(index),Color.white);
+            Circle(app,0,31,145,colors[i]);
+            Draw(app,icons[i],0,31,110,110);
+            Heading(app,names[i],0,-78,326,31,true);
+            if(i==3) manualIcon=app.gameObject;
             pages[i]=DeckUI.Box(card,names[i]+" / content",0,0,840,1080).gameObject;
         }
+        manualIcon.SetActive(false);
 
         var auth = pages[0].transform;
         Heading(auth,"Капитан Орлов",0,286,736,60);
@@ -300,7 +317,7 @@ public class TabletInteraction : MonoBehaviour
         Message(mail,155,"Инженер","09:32","Капитан, левый терминал снова барахлит. Пользуйтесь правым.");
         Message(mail,-82,"Штурман","09:17","Впереди несколько скоплений обломков. Советую чаще проверять радар.");
         Message(mail,-319,"Мила","08:56","Пап, когда увидишь Венеру, пришли мне фотографию! Я хочу её нарисовать.",true);
-        SelectSection(0);
+        OpenApp(-1);
     }
 
     void Message(Transform parent,float y,string sender,string time,string body,bool personal=false)
@@ -316,15 +333,22 @@ public class TabletInteraction : MonoBehaviour
         else DeckUI.Panel(parent,"Rule",0,y-185,736,2,Rule);
     }
 
-    void SelectSection(int index)
+    public bool InstallManual()
     {
-        for (int i=0;i<pages.Length;i++)
-        {
-            tabs[i].color=i==index ? accent : Muted;
-            pages[i].SetActive(i==index);
-            indicators[i].SetActive(i==index);
-        }
+        if (!owner || !owner.HasCertificate || HasManual) return false;
+        manual = new EngineeringManual(pages[3].transform);
+        manualIcon.SetActive(true);
+        OpenApp(-1);
+        return true;
+    }
+
+    void OpenApp(int index)
+    {
+        home.SetActive(index<0);
+        navigation.SetActive(index>=0);
+        for (int i=0;i<pages.Length;i++) pages[i].SetActive(i==index);
         if (index==1) UpdateMap();
+        if (index==3) manual.Open();
     }
 
     void BuildMap(Transform parent)

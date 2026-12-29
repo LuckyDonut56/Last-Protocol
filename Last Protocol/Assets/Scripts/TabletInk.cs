@@ -5,7 +5,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class TabletInk : MaskableGraphic
 {
-    public enum Shape { Seal, Plan, Pointer, Heart }
+    public enum Shape { Seal, Plan, Pointer, Heart, Badge, Compass, Mail, Book }
     public Shape shape;
     static readonly Color32 Green = new Color32(22,125,104,255);
     static readonly Color32 Fine = new Color32(113,129,124,255);
@@ -43,6 +43,42 @@ public sealed class TabletInk : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper v)
     {
         v.Clear();
+        if (shape is Shape.Badge or Shape.Compass or Shape.Mail or Shape.Book)
+        {
+            void Path(params Vector2[] points)
+            {
+                for(int i=1;i<points.Length;i++) Stroke(v,points[i-1],points[i],5,Ink);
+            }
+            switch(shape)
+            {
+                case Shape.Compass:
+                    Arc(v,Vector2.zero,44,0,360,5,Ink);
+                    Path(new(-17,-27),new(-10,9),new(19,28),new(10,-9),new(-17,-27));
+                    Path(new(-10,9),new(10,-9));
+                    break;
+                case Shape.Book:
+                    foreach(int s in new[]{-1,1})
+                    {
+                        Path(new(0,23),new(s*17,32),new(s*44,32),new(s*44,-27),new(s*17,-27),new(0,-36));
+                        Path(new(s*13,12),new(s*32,12));
+                        Path(new(s*13,-3),new(s*32,-3));
+                    }
+                    Path(new(0,23),new(0,-36));
+                    break;
+                default:
+                    Path(new(-44,-30),new(-44,30),new(44,30),new(44,-30),new(-44,-30));
+                    if(shape==Shape.Mail) Path(new(-43,26),new(0,-6),new(43,26));
+                    else
+                    {
+                        Arc(v,new(-18,6),10,0,360,5,Ink);
+                        Arc(v,new(-18,-20),16,14,166,5,Ink);
+                        Path(new(6,9),new(33,9));
+                        Path(new(6,-6),new(25,-6));
+                    }
+                    break;
+            }
+            return;
+        }
         if (shape == Shape.Plan)
         {
             Arc(v,Vector2.zero,72,0,360,2,Fine);

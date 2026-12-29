@@ -98,6 +98,7 @@ public class PlayerInterfaces : MonoBehaviour
             ReactorPoint station => station.ActionLabel,
             VentExit => "Выбить",
             TabletUse or ItemPickup => "Взять",
+            EngineerLaptop => "Ноутбук",
             PanelDoorOpener door => door.IsOpen ? "Закрыть" : "Открыть",
             Photo or VentCover => "Осмотреть",
             _ => "Открыть"

@@ -10,6 +10,7 @@ public class TabletUse : MonoBehaviour, IInteractable
     Camera eye;
     bool carried;
     public bool HasCertificate => carried && tabletWindow.IsUnlocked;
+    public bool IsCarried => carried;
     Quaternion flat;
 
     void Start()
