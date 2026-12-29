@@ -166,7 +166,6 @@ MeshRenderer:
   - {fileID: 2100000, guid: 21400fdddc59b1e5ae271cdde5cb8b63, type: 2}
   - {fileID: 2100000, guid: 6d17583ebed63484fbc2a7917694b0d0, type: 2}
   - {fileID: 2100000, guid: dc2a79bf672d86f4b9e586b888610d5d, type: 2}
-  - {fileID: 2100000, guid: 50bcf406440ec4208ba4edcfe485bab0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2496,7 +2495,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4244681562868840426
 Transform:
   m_ObjectHideFlags: 0
@@ -3239,7 +3238,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3917175931683709726
 Transform:
   m_ObjectHideFlags: 0
