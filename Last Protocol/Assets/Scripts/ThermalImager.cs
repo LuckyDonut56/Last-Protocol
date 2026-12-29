@@ -11,6 +11,9 @@ public sealed class ThermalImager : MonoBehaviour, IInteractable
     Camera eye;
     PlayerController player;
     Collider hitbox;
+    Transform dock;
+    Vector3 dockPosition;
+    Quaternion dockRotation;
     ItemData item;
     ThermalSensor sensor;
     RawImage feed;
@@ -21,13 +24,20 @@ public sealed class ThermalImager : MonoBehaviour, IInteractable
     float nextFrame, warningUntil, zoom;
 
     public bool InHand => carried && body.gameObject.activeSelf;
-    public string Hint => Time.unscaledTime<warningUntil ? "Нет места для прибора" : frozen?Still:Live;
+    public bool Docked => dock && transform.parent==dock;
+    bool AimingAtDock => dock && Physics.Raycast(eye.transform.position,eye.transform.forward,out var hit,
+        2.8f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.transform==dock;
+    public string Hint => AimingAtDock ? "Q — вернуть на подставку" :
+        Time.unscaledTime<warningUntil ? "Нет места для прибора" : frozen?Still:Live;
 
     void Start()
     {
         player=FindAnyObjectByType<PlayerController>();
         eye=player.GetComponentInChildren<Camera>();
         hitbox=GetComponent<Collider>();
+        dock=transform.parent;
+        dockPosition=transform.localPosition;
+        dockRotation=transform.localRotation;
         item=ScriptableObject.CreateInstance<ItemData>();
         item.itemName="Тепловизор";
         item.imager=this;
@@ -91,9 +101,25 @@ public sealed class ThermalImager : MonoBehaviour, IInteractable
         }
     }
 
+    void Place(Transform parent,Vector3 position,Quaternion rotation)
+    {
+        carried=false;
+        screen.enabled=false;
+        body.gameObject.SetActive(true);
+        transform.SetParent(parent,false);
+        transform.localScale=Vector3.one;
+        transform.SetLocalPositionAndRotation(position,rotation);
+        hitbox.enabled=true;
+    }
+
     public bool TryDrop()
     {
         if(!carried) return false;
+        if(AimingAtDock)
+        {
+            Place(dock,dockPosition,dockRotation);
+            return true;
+        }
         Vector3 forward=Vector3.ProjectOnPlane(eye.transform.forward,Vector3.up).normalized;
         var rotation=Quaternion.LookRotation(Vector3.down,forward);
         var origin=eye.transform.position;
@@ -106,13 +132,7 @@ public sealed class ThermalImager : MonoBehaviour, IInteractable
             var point=hit.point+Vector3.up*.091f;
             if(Physics.CheckBox(point-rotation*Vector3.up*.05f,new Vector3(.118f,.145f,.083f),rotation,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) continue;
-            carried=false;
-            screen.enabled=false;
-            body.gameObject.SetActive(true);
-            transform.SetParent(null,false);
-            transform.localScale=Vector3.one;
-            transform.SetPositionAndRotation(point,rotation);
-            hitbox.enabled=true;
+            Place(null,point,rotation);
             return true;
         }
         warningUntil=Time.unscaledTime+1.8f;

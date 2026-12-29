@@ -42464,6 +42464,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c30dcf9647fd2c54c91ad62d0a84b2ca, type: 3}
+--- !u!4 &8069266132321397268 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6471265443042443692, guid: c30dcf9647fd2c54c91ad62d0a84b2ca, type: 3}
+  m_PrefabInstance: {fileID: 8069266132321397267}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7391553286222047311
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42578,6 +42583,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.y
       value: 67.5
       objectReference: {fileID: 0}
+    - target: {fileID: 6769053219853298830, guid: b068648898637bb4e8790580381477a6, type: 3}
+      propertyPath: spareMount
+      value:
+      objectReference: {fileID: 8069266132321397268}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
