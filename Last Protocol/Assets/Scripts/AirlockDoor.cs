@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 public sealed class AirlockDoor : MonoBehaviour
@@ -6,18 +5,26 @@ public sealed class AirlockDoor : MonoBehaviour
     [SerializeField] Transform port, starboard, terminal;
     Transform player;
     Vector3 leftClosed, rightClosed;
-    TMP_Text status;
+    RectTransform leftIcon, rightIcon;
     float travel, holdUntil;
 
     void Start()
     {
         leftClosed = port.localPosition;
         rightClosed = starboard.localPosition;
-        var panel = DeckUI.Box(terminal, "Inner door status", 0, 0, 490, 95);
-        panel.localPosition = new Vector3(.298f, 1.714f, -.204f);
+        var panel = DeckUI.Box(terminal, "Door diagram", 0, 0, 1080, 500);
+        panel.localPosition = new Vector3(.129f, 1.63f, -.205f);
         panel.localScale = Vector3.one * .0005f;
         panel.gameObject.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        status = DeckUI.Label(panel, "Закрыта", 0, 0, 490, 95, 60, DeckUI.Theme.mint);
+        Color mint = new Color32(130, 248, 204, 255);
+        Color rail = new Color32(72, 152, 135, 255);
+        foreach (int side in new[] { -1, 1 })
+        {
+            DeckUI.Panel(panel, "Rail", 0, side * 197, 1040, 8, rail);
+            DeckUI.Panel(panel, "Frame", side * 242, 0, 8, 390, rail);
+        }
+        leftIcon = DeckUI.Panel(panel, "Port", -116, 0, 220, 346, mint);
+        rightIcon = DeckUI.Panel(panel, "Starboard", 116, 0, 220, 346, mint);
     }
 
     void Update()
@@ -41,6 +48,8 @@ public sealed class AirlockDoor : MonoBehaviour
         var slide = Vector3.right * (.815f * Mathf.SmoothStep(0f, 1f, travel));
         port.localPosition = leftClosed - slide;
         starboard.localPosition = rightClosed + slide;
-        status.text = travel == 1f ? "Открыта" : travel == 0f ? "Закрыта" : "Ход";
+        float offsetPixels = 116f + 242f * slide.x / .815f;
+        leftIcon.anchoredPosition = Vector2.left * offsetPixels;
+        rightIcon.anchoredPosition = Vector2.right * offsetPixels;
     }
 }
