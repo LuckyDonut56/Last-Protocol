@@ -49,6 +49,7 @@ public class HotbarUI : MonoBehaviour
     }
     TMP_Text caption;
     RectTransform tabletHint;
+    TMP_Text meterHint;
     ItemData[] shown;
     int selected = -1;
 
@@ -83,6 +84,11 @@ public class HotbarUI : MonoBehaviour
             new Color32(147,213,192,255),TextAlignmentOptions.Left);
         controls.fontStyle = FontStyles.Bold;
         tabletHint.gameObject.SetActive(false);
+        meterHint=DeckUI.Label(canvas.transform,"",0,0,500,166,23,t.mint,TextAlignmentOptions.BottomRight);
+        var rect=meterHint.rectTransform;
+        rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.right;
+        rect.anchoredPosition=new Vector2(-32,32);
+        meterHint.gameObject.SetActive(false);
     }
 
     void Update()
@@ -97,6 +103,11 @@ public class HotbarUI : MonoBehaviour
         var equipped = inventory.slots[next].item;
         bool showHint = equipped && equipped.tablet && inventory.enabled && Time.timeScale > 0;
         if (tabletHint.gameObject.activeSelf != showHint) tabletHint.gameObject.SetActive(showHint);
+        bool showMeter = equipped && equipped.meter && equipped.meter.InHand;
+        bool showImager = equipped && equipped.imager && equipped.imager.InHand;
+        if (meterHint.gameObject.activeSelf != (showMeter || showImager)) meterHint.gameObject.SetActive(showMeter || showImager);
+        if (showMeter) meterHint.text=equipped.meter.Hint;
+        if (showImager) meterHint.text=equipped.imager.Hint;
         for (int i=0; i<icons.Length; i++)
         {
             var item = inventory.slots[i].item;

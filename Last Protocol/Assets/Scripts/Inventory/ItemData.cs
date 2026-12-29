@@ -7,6 +7,8 @@ public class ItemData : ScriptableObject
     public string itemName;
     public Sprite icon;
     [System.NonSerialized] public TabletUse tablet;
+    [System.NonSerialized] public Multimeter meter;
+    [System.NonSerialized] public ThermalImager imager;
 
     [Header("Prefabs")]
     public GameObject worldPrefab;

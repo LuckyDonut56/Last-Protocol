@@ -40,6 +40,11 @@ public class InventoryManager : MonoBehaviour
 
         float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
 
+        var selected = slots[selectedSlot].item;
+        if (selected && selected.meter && selected.meter.HandleInput(scroll))
+            scroll = 0;
+        if (selected && selected.imager) selected.imager.HandleInput();
+
         if (scroll > 0)
             SelectSlot((selectedSlot - 1 + slots.Length) % slots.Length);
         else if (scroll < 0)
@@ -117,6 +122,8 @@ public class InventoryManager : MonoBehaviour
     {
         var item = slots[selectedSlot].item;
         if (item && item.tablet && !item.tablet.TryDrop()) return;
+        if (item && item.meter && !item.meter.TryDrop()) return;
+        if (item && item.imager && !item.imager.TryDrop()) return;
         if (item && !item.tablet && FindAnyObjectByType<ReactorRoom>() is ReactorRoom reactor && reactor.Needs(item)) return;
         slots[selectedSlot].Clear();
         EquipSelectedItem();

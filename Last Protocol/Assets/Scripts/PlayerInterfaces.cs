@@ -97,7 +97,7 @@ public class PlayerInterfaces : MonoBehaviour
             LiftButton lift => lift.Label,
             ReactorPoint station => station.ActionLabel,
             VentExit => "Выбить",
-            TabletUse or ItemPickup => "Взять",
+            TabletUse or ItemPickup or Multimeter or ThermalImager => "Взять",
             EngineerLaptop => "Ноутбук",
             PanelDoorOpener door => door.IsOpen ? "Закрыть" : "Открыть",
             Photo or VentCover => "Осмотреть",
@@ -108,7 +108,7 @@ public class PlayerInterfaces : MonoBehaviour
         if (target is LiftButton key) message = key.Hint;
         if (target is ReactorPoint control) message = control.Hint;
         if (target is FlightTerminal terminal) terminal.Discover();
-        if (target is TabletUse && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
+        if (target is TabletUse or Multimeter or ThermalImager && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
             message = "Инвентарь заполнен";
         hint.SetActive(message == null);
         toolHint.gameObject.SetActive(message != null);
