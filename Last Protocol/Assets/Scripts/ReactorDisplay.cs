@@ -79,9 +79,7 @@ public sealed class ReactorDisplay
         panel.localScale=Vector3.one*.001f;
         var screen=DeckUI.Panel(panel,"Diagnostics",-130,25,1060,530,dark);
         var left=TextAlignmentOptions.Left;
-        var right=TextAlignmentOptions.Right;
-        DeckUI.Label(screen,"ARK  /  REACTOR-01",-259,232,484,50,35,paper,left).fontStyle=FontStyles.Bold;
-        title=DeckUI.Label(screen,"",254,232,494,50,31,yellow,right);
+        title=DeckUI.Label(screen,"",0,232,1032,50,31,yellow);
         title.fontStyle=FontStyles.Bold;
         DeckUI.Panel(screen,"Header rule",0,202,1032,2,mint);
         DeckUI.Panel(screen,"Divider",-159,0,2,372,mint);
@@ -91,8 +89,7 @@ public sealed class ReactorDisplay
         DeckUI.Label(screen,"МОЩНОСТЬ",-333,-140,320,30,21,paper);
         DeckUI.Panel(screen,"Power rule",-333,-158,210,2,mint);
         temperature=DeckUI.Label(screen,"",-333,-179,320,40,33,mint);
-        DeckUI.Label(screen,"СИСТЕМА ОХЛАЖДЕНИЯ",190,165,620,48,35,paper,left).fontStyle=FontStyles.Bold;
-        DeckUI.Label(screen,"Норма 50–60 кПа",190,124,620,38,28,mint,left);
+        DeckUI.Label(screen,"СИСТЕМА ОХЛАЖДЕНИЯ",190,149,620,48,35,paper,left).fontStyle=FontStyles.Bold;
         DeckUI.Panel(screen,"Table rule",184,96,650,2,mint);
         faultBand=DeckUI.Panel(screen,"Fault",184,-54,652,52,yellow);
         var warning=DeckUI.Box(faultBand,"Warning",-298,0,40,40);
@@ -111,8 +108,6 @@ public sealed class ReactorDisplay
             gauges[i]=station.Find("Pressure station").GetComponent<Renderer>();
             lamps[i]=System.Array.FindIndex(gauges[i].sharedMaterials,m=>m.name=="Signal");
             valves[i]=Surface(station,new Vector3(0,1.21f,-.495f),3200,2880);
-            var badge=Surface(station,new Vector3(0,2.073f,-.231f),1300,290);
-            DeckUI.Label(badge,"LOOP-0"+(i+1),0,0,1240,270,205,dark).fontStyle=FontStyles.Bold;
             int y=66-i*60;
             DeckUI.Panel(screen,"Row rule",184,y-30,650,2,mint);
             var label=DeckUI.Label(screen,"Контур 0"+(i+1),-26,y,186,48,30,paper,left);
