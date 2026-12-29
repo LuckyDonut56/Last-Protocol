@@ -53,6 +53,10 @@ public class PlayerInterfaces : MonoBehaviour
         DeckUI.Panel(objective,"Accent",-327,0,5,48,new Color32(158,220,201,255));
         objectiveLabel = DeckUI.Label(objective,"",11,0,638,48,24,new Color32(147,213,192,255),TextAlignmentOptions.Left);
         objectiveLabel.fontStyle = FontStyles.Bold;
+        objectiveLabel.enableAutoSizing=true;
+        objectiveLabel.fontSizeMin=18;
+        objectiveLabel.fontSizeMax=24;
+        objectiveLabel.textWrappingMode=TextWrappingModes.NoWrap;
         objective.gameObject.SetActive(false);
     }
 
@@ -61,6 +65,8 @@ public class PlayerInterfaces : MonoBehaviour
         bool showGoal = Time.timeScale>0 || (tablet && tablet.IsOpen && !tablet.IsUnlocked);
         string goal = flight && !FlightTerminal.Active && (!reactor || !reactor.Inspecting) && showGoal
             ? flight.Objective : null;
+        if(goal==null && showGoal && !FlightTerminal.Active && ServerRoom.Current)
+            goal=ServerRoom.Current.Objective;
         objective.gameObject.SetActive(goal!=null);
         if(goal!=null) objectiveLabel.text=goal;
     }
@@ -80,6 +86,7 @@ public class PlayerInterfaces : MonoBehaviour
         if (!target || !target.isActiveAndEnabled ||
             (target is LiftButton button && !button.Available) ||
             (target is ReactorPoint point && !point.Available) ||
+            (target is ServerPoint server && !server.Available) ||
             (target is VentExit exit && !exit.CanKick) ||
             (target is PanelCloseupController && puzzle && puzzle.IsSolved))
         {
@@ -96,6 +103,7 @@ public class PlayerInterfaces : MonoBehaviour
         {
             LiftButton lift => lift.Label,
             ReactorPoint station => station.ActionLabel,
+            ServerPoint service => service.Label,
             VentExit => "Выбить",
             TabletUse or ItemPickup or Multimeter or ThermalImager => "Взять",
             EngineerLaptop => "Ноутбук",
@@ -107,6 +115,7 @@ public class PlayerInterfaces : MonoBehaviour
         string message = target is VentCover vent ? vent.ToolHint : null;
         if (target is LiftButton key) message = key.Hint;
         if (target is ReactorPoint control) message = control.Hint;
+        if (target is ServerPoint device) message = device.Hint;
         if (target is FlightTerminal terminal) terminal.Discover();
         if (target is TabletUse or Multimeter or ThermalImager && !System.Array.Exists(InventoryManager.Instance.slots,s=>s.IsEmpty()))
             message = "Инвентарь заполнен";

@@ -11,9 +11,11 @@ public sealed class MeterPanel : MonoBehaviour
     public const int TestLoop = 2;
     public int Module => module;
     public bool CircuitOpen => circuitOpen;
+    public bool Isolated { get; set; }
+    public void Repair() => circuitOpen=false;
     public float Voltage(int row)
     {
-        if (row == TestLoop || !supply || supply.Power < 100) return 0;
+        if (Isolated || row == TestLoop || !supply || supply.Power < 100) return 0;
         return row == 0 ? 24f : circuitOpen ? 0f : nominalOutput;
     }
 

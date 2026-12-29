@@ -124,6 +124,7 @@ public class InventoryManager : MonoBehaviour
         if (item && item.tablet && !item.tablet.TryDrop()) return;
         if (item && item.meter && !item.meter.TryDrop()) return;
         if (item && item.imager && !item.imager.TryDrop()) return;
+        if (item && ServerRoom.Current && ServerRoom.Current.ReturnPart(item)) return;
         if (item && !item.tablet && FindAnyObjectByType<ReactorRoom>() is ReactorRoom reactor && reactor.Needs(item)) return;
         slots[selectedSlot].Clear();
         EquipSelectedItem();

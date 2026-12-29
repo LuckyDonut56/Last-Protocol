@@ -82,7 +82,7 @@ public sealed class ThermalSensor : System.IDisposable
             {
                 bool spot=powered && surface.hotSpot>0;
                 commands.SetGlobalVector(Profile,new Vector4(powered?surface.operating:surface.standby,
-                    surface.hotSpot,spot?1:0,0));
+                    surface.hotSpot,spot?1:0,surface.fault?-1:0));
                 if(spot)
                 {
                     commands.SetGlobalVector(Center,surface.center);
@@ -108,7 +108,7 @@ public sealed class ThermalSensor : System.IDisposable
             RenderTexture.active=raw;
             fallback.ReadPixels(new Rect(Width/2,Height/2,1,1),0,0,false);
             RenderTexture.active=previous;
-            Temperature=Mathf.RoundToInt(fallback.GetPixel(0,0).r*100);
+            Sample(fallback.GetPixel(0,0));
         }
     }
 
@@ -116,7 +116,15 @@ public sealed class ThermalSensor : System.IDisposable
     {
         waiting=false;
         if(disposed || generation!=requestGeneration) return;
-        Temperature=request.hasError ? -1 : Mathf.RoundToInt(request.GetData<Color32>()[0].r*(100f/255));
+        if(request.hasError) Temperature=-1;
+        else Sample(request.GetData<Color32>()[0]);
+    }
+
+    void Sample(Color32 pixel)
+    {
+        Temperature=Mathf.RoundToInt(pixel.r*(100f/255));
+        if(pixel.b>127 && Temperature>=65 && ServerRoom.Current)
+            ServerRoom.Current.DetectHeat();
     }
 
     public void Dispose()

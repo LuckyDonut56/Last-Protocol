@@ -49,6 +49,7 @@ public class PauseMenu : MonoBehaviour
 
         if (FlightTerminal.Active) { FlightTerminal.Active.Close(); return; }
         if (EngineerLaptop.Active) { EngineerLaptop.Active.Close(); return; }
+        if (ServerRoom.Current && ServerRoom.Current.Inspecting) { ServerRoom.Current.Close(); return; }
         if (options) { CloseSettings(); return; }
         // Пазл — закрыть по Escape
         if (puzzlePanel != null && puzzlePanel.IsOpen)

@@ -41,7 +41,7 @@ Shader "Hidden/Last Protocol/Thermography"
                 }
                 else if (_HeatProfile.w>0) temp-=2*abs(n.y);
                 float light=.62+.38*abs(dot(n,normalize(float3(.43,.83,-.35))));
-                return half4(temp*.01,light,0,1);
+                return half4(temp*.01,light,_HeatProfile.w<0 ? 1 : 0,1);
             }
             ENDHLSL
         }

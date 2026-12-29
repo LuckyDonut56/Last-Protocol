@@ -1,0 +1,397 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using static ServerPoint.Kind;
+
+public sealed class ServerRoom : MonoBehaviour
+{
+    public enum Phase { Waiting, Electrical, Removed, Bench, Repaired, Installed, Cooling, Aligned, Ready, Starting, Online }
+    public static ServerRoom Current {get;private set;}
+    public Phase Stage {get;private set;}
+    public bool Inspecting => focus!=null;
+    public bool HasPower => reactor && reactor.Power==100;
+    public bool Isolated {get;private set;}
+    public bool Scanned {get;private set;}
+    public bool Measured => measurements==3;
+    public bool HasWrench => Has(wrench);
+    public bool HasDriver => Has(driver);
+    public bool HasSpare => Has(spare);
+    public bool HasMeter => System.Array.Exists(Bag.slots,s=>s.item && s.item.meter);
+    public int BootCount {get;private set;}
+    public ServerPoint.Kind View {get;private set;}
+    public readonly ServerRepair repair=new();
+    public string Objective => !HasPower ? null : Stage switch
+    {
+        Phase.Waiting => "Серверная • проверьте терминал на палубе 01",
+        Phase.Electrical when !Measured => "Сравните вход и выход блоков питания",
+        Phase.Electrical when !Isolated => "Обесточьте неисправную секцию",
+        Phase.Electrical => "Извлеките неисправный блок питания",
+        Phase.Removed or Phase.Bench => "Отремонтируйте блок на верстаке",
+        Phase.Repaired => "Верните блок в щит PDB-02",
+        Phase.Installed when Isolated => "Включите питание PDB-02",
+        Phase.Installed => "Проверьте запуск на терминале",
+        Phase.Cooling when !Scanned => "Сравните насосы тепловизором",
+        Phase.Cooling => "Восстановите циркуляцию в контуре B",
+        Phase.Aligned => "Проверьте охлаждение на терминале",
+        Phase.Ready => "Запустите комплекс у центрального модуля",
+        Phase.Starting => "Загрузка серверов   "+BootCount+" / 6",
+        _=>null
+    };
+
+    InventoryManager Bag=>InventoryManager.Instance;
+    ReactorRoom reactor;
+    PlayerController player;
+    ItemData driver,wrench,spare,block;
+    ServerPoint wrenchPoint, sparePoint;
+    MeterPanel[] modules;
+    ThermalSurface pump,otherPump;
+    Transform breaker,valve;
+    GameObject benchUnit;
+    readonly GameObject[] indicators=new GameObject[6];
+    GameObject coreLight;
+    int measurements;
+    ServerDisplay display;
+    DeviceScreen focus;
+    AudioSource speaker;
+    AudioClip relay;
+    bool handVisible;
+    float previousScale;
+    Material steel,orange,graphite,green;
+
+    void Awake() => Current=this;
+
+    static Material Finish(Color tint)
+    {
+        var m=new Material(Resources.Load<Shader>("Deck/ServicePart"));
+        m.color=tint;
+        return m;
+    }
+
+    void Start()
+    {
+        reactor=FindAnyObjectByType<ReactorRoom>();
+        player=FindAnyObjectByType<PlayerController>();
+        driver=FindAnyObjectByType<VentCover>().screwdriver;
+        speaker=gameObject.AddComponent<AudioSource>();
+        speaker.playOnAwake=false;
+        speaker.spatialBlend=1;
+        speaker.minDistance=3;
+        relay=Resources.Load<AudioClip>("Deck/Relay");
+        steel=Finish(new Color(.77f,.84f,.86f));
+        orange=Finish(new Color(1,.62f,.14f));
+        graphite=Finish(new Color(.19f,.23f,.24f));
+        green=Finish(new Color(.19f,1,.7f));
+        wrench=Part("Гаечный ключ",false);
+        spare=Part("Силовой модуль",true);
+        block=Part("Блок питания 05",true);
+        var terminal=transform.Find("Diagnostic station");
+        var bench=transform.Find("Service bench");
+        var core=transform.Find("LYRA");
+        var hx=transform.Find("HX-02");
+        var pdb=transform.Find("PDB-02");
+        pump=hx.GetComponent<ThermalSurface>();
+        otherPump=transform.Find("HX-01").GetComponent<ThermalSurface>();
+        pump.hotSpot=otherPump.hotSpot=0;
+        pump.operating=otherPump.operating=22;
+        valve=hx.Find("Valve 1");
+        breaker=pdb.Find("Isolator 1");
+        modules=GetComponentsInChildren<MeterPanel>();
+        foreach(var panel in modules) Point(panel.transform,Module,panel.Module);
+        Point(terminal,Terminal);
+        Point(bench,Bench);
+        Point(core,Core);
+        Point(hx,Pump);
+        Point(breaker,Breaker);
+        Box(breaker,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
+        benchUnit=bench.Find("Spare module").gameObject;
+        benchUnit.SetActive(false);
+        var tools=FindAnyObjectByType<ThermalImager>().transform.parent.parent;
+        wrenchPoint=MakeWrench(bench);
+        sparePoint=MakeSpare(tools);
+        for(int i=0;i<6;i++)
+        {
+            var rack=transform.Find("SRV-0"+(i+1));
+            var lights=new GameObject("Activity");
+            lights.transform.SetParent(rack,false);
+            for(int j=0;j<12;j++)
+                Detail(lights.transform,new Vector3(.291f,.297f+j*.155f,-.522f),new Vector3(.027f,.016f,.009f),green);
+            lights.SetActive(false);
+            indicators[i]=lights;
+        }
+        coreLight=new GameObject("Online");
+        coreLight.transform.SetParent(core,false);
+        foreach(int side in new[]{-1,1})
+            for(int n=0;n<14;n++)
+                Detail(coreLight.transform,new Vector3(1.06f*side,1.24f+.074f*n,-.782f),new Vector3(.034f,.055f,.012f),green);
+        coreLight.SetActive(false);
+        display=new ServerDisplay(this,terminal.Find("Diagnostics"),bench,hx,core);
+    }
+
+    static ItemData Part(string title,bool cartridge)
+    {
+        var data=ScriptableObject.CreateInstance<ItemData>();
+        data.itemName=title;
+        var tex=new Texture2D(64,64,TextureFormat.RGBA32,false);
+        var pixels=new Color32[4096];
+        for(int y=5;y<59;y++)for(int x=7;x<57;x++)
+        {
+            float d=Vector2.Distance(new Vector2(x,y),new Vector2(32,44));
+            if(cartridge && y>13 && y<51)
+                pixels[y*64+x]=x%7<2 && y>21 && y<44 ? Color.black : new Color32(224,159,70,255);
+            if(!cartridge && ((d<15 && d>8 && (y<44 || Mathf.Abs(x-32)>7)) || (y<34 && Mathf.Abs(x-32)<5)))
+                pixels[y*64+x]=Color.white;
+        }
+        tex.SetPixels32(pixels);tex.Apply(false,true);
+        data.icon=Sprite.Create(tex,new Rect(0,0,64,64),Vector2.one*.5f);
+        return data;
+    }
+
+    ServerPoint Point(Transform target,ServerPoint.Kind kind,int index=0)
+    {
+        var p=target.gameObject.AddComponent<ServerPoint>();
+        p.room=this;p.kind=kind;p.index=index;
+        return p;
+    }
+    static void Box(Transform parent,Vector3 center,Vector3 size)
+    {
+        var hit=parent.gameObject.AddComponent<BoxCollider>();
+        hit.center=center;hit.size=size;
+    }
+    static Transform Detail(Transform parent,Vector3 pos,Vector3 scale,Material mat)
+    {
+        var part=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition=pos;
+        part.transform.localScale=scale;
+        part.GetComponent<MeshRenderer>().sharedMaterial=mat;
+        var collider=part.GetComponent<Collider>();
+        collider.enabled=false;
+        Destroy(collider);
+        return part.transform;
+    }
+    ServerPoint MakeWrench(Transform bench)
+    {
+        var t=new GameObject("Spanner").transform;
+        t.SetParent(bench,false);
+        t.localPosition=new Vector3(-.631f,.994f,-.06f);
+        t.localRotation=Quaternion.Euler(0,-13,0);
+        Detail(t,Vector3.zero,new Vector3(.051f,.026f,.37f),steel);
+        Detail(t,new Vector3(0,0,-.054f),new Vector3(.057f,.031f,.218f),orange);
+        Detail(t,new Vector3(0,0,.175f),new Vector3(.125f,.033f,.042f),steel);
+        foreach(int side in new[]{-1,1})
+            Detail(t,new Vector3(.054f*side,0,.207f),new Vector3(.029f,.033f,.081f),steel);
+        Box(t,Vector3.zero,new Vector3(.165f,.064f,.51f));
+        return Point(t,Wrench);
+    }
+    ServerPoint MakeSpare(Transform rack)
+    {
+        var t=new GameObject("Power cartridge").transform;
+        t.SetParent(rack,false);
+        t.localPosition=new Vector3(-.49f,1.43f,-.571f);
+        Detail(t,Vector3.zero,new Vector3(.414f,.243f,.196f),graphite);
+        for(int i=-4;i<=4;i++)
+            Detail(t,new Vector3(i*.031f,0,-.105f),new Vector3(.014f,.183f,.041f),steel);
+        foreach(int side in new[]{-1,1})
+            Detail(t,new Vector3(side*.179f,0,-.112f),new Vector3(.039f,.206f,.047f),orange);
+        Box(t,Vector3.zero,new Vector3(.42f,.25f,.26f));
+        return Point(t,Spare);
+    }
+
+    bool Has(ItemData data)=>data && System.Array.Exists(Bag.slots,s=>s.item==data);
+    public bool ReturnPart(ItemData data)
+    {
+        if(data==driver && Stage<Phase.Repaired) return true;
+        if(data==block) return true;
+        if(data!=wrench && data!=spare) return false;
+        if(Bag.Consume(data)) (data==wrench?wrenchPoint:sparePoint).gameObject.SetActive(true);
+        return true;
+    }
+
+    public bool Available(ServerPoint p) => !Inspecting && p.kind switch
+    {
+        Module => Stage==Phase.Electrical && Isolated || Stage==Phase.Repaired && p.index==5,
+        Breaker => Stage==Phase.Electrical || Stage==Phase.Installed && Isolated,
+        Pump => Stage==Phase.Cooling,
+        Bench => Stage==Phase.Removed || Stage==Phase.Bench,
+        Core => Stage==Phase.Ready,
+        _=>true
+    };
+
+    public string Label(ServerPoint p) => p.kind switch
+    {
+        Wrench or Spare => "Взять",
+        Module => Stage==Phase.Repaired?"Установить":"Извлечь",
+        Breaker => Isolated?"Включить":"Отключить",
+        Core => "Запустить",
+        Pump or Bench => "Осмотреть",
+        _=>"Терминал"
+    };
+    public string Hint(ServerPoint p)
+    {
+        if(p.kind==Breaker && !Measured) return "Проверьте вход и выход мультиметром";
+        if(p.kind==Module && p.index!=5) return "Этот блок исправен";
+        if(p.kind==Pump && !Scanned) return "Проверьте привод тепловизором";
+        if((p.kind is Wrench or Spare || p.kind==Module && Stage==Phase.Electrical)
+            && !System.Array.Exists(Bag.slots,s=>s.IsEmpty())) return "Инвентарь заполнен";
+        return null;
+    }
+
+    public void Measure(MeterPanel panel,int row)
+    {
+        if(Stage!=Phase.Electrical || Isolated || !panel.CircuitOpen || row==MeterPanel.TestLoop) return;
+        measurements|=1<<row;
+    }
+
+    public void DetectHeat()
+    {
+        if(Stage==Phase.Cooling) Scanned=true;
+    }
+
+    public void Use(ServerPoint p)
+    {
+        if(!Available(p) || Hint(p)!=null) return;
+        switch(p.kind)
+        {
+            case Spare: case Wrench:
+                if(Bag.AddItem(p.kind==Wrench?wrench:spare))p.gameObject.SetActive(false);
+                break;
+            case Breaker:
+                Isolated=!Isolated;
+                breaker.localRotation=Quaternion.Euler(0,0,Isolated?90:0);
+                foreach(var panel in modules)if(panel.Module>=4)panel.Isolated=Isolated;
+                break;
+            case Module:
+                var face=p.GetComponent<MeterPanel>();
+                if(Stage==Phase.Electrical)
+                {
+                    if(!Bag.AddItem(block)) return;
+                    Stage=Phase.Removed;
+                    face.transform.localPosition+=Vector3.forward*.013f;
+                    face.GetComponent<MeshRenderer>().enabled=false;
+                    face.GetComponentInChildren<Canvas>().enabled=false;
+                }
+                else
+                {
+                    if(!Bag.Consume(block))return;
+                    face.transform.localPosition-=Vector3.forward*.013f;
+                    face.GetComponent<MeshRenderer>().enabled=true;
+                    face.GetComponentInChildren<Canvas>().enabled=true;
+                    face.Repair();
+                    Stage=Phase.Installed;
+                }
+                break;
+            case Bench:
+                if(Stage==Phase.Removed)
+                {
+                    if(!Bag.Consume(block)) return;
+                    Stage=Phase.Bench;
+                    benchUnit.SetActive(true);
+                }
+                Open(p.kind);break;
+            case Core: StartCoroutine(Boot());break;
+            default: Open(p.kind);break;
+        }
+        Click();
+        display.Refresh();
+    }
+
+    public void Click() => speaker.PlayOneShot(relay,.48f);
+    void Open(ServerPoint.Kind kind)
+    {
+        View=kind;
+        focus=new DeviceScreen(display.Screen(kind));
+        focus.Focus(player);
+        previousScale=Time.timeScale;
+        Time.timeScale=0;
+        handVisible=Bag.handPoint.gameObject.activeSelf;
+        Bag.handPoint.gameObject.SetActive(false);
+        Bag.enabled=player.enabled=false;
+        Cursor.lockState=CursorLockMode.None;
+        Cursor.visible=true;
+    }
+
+    public void Close()
+    {
+        if(!Inspecting) return;
+        focus.Restore();
+        focus=null;
+        Time.timeScale=previousScale;
+        if(Bag)
+        {
+            Bag.handPoint.gameObject.SetActive(handVisible);
+            Bag.enabled=true;
+        }
+        if(player) player.enabled=true;
+        Cursor.lockState=CursorLockMode.Locked;
+        Cursor.visible=false;
+        display.Refresh();
+    }
+
+    public void Test()
+    {
+        if(!HasPower) return;
+        if(Stage==Phase.Waiting) Stage=Phase.Electrical;
+        else if(Stage==Phase.Installed && !Isolated)
+        {
+            Stage=Phase.Cooling;
+            otherPump.operating=24;otherPump.hotSpot=34;
+            pump.operating=39;pump.hotSpot=78;pump.fault=true;
+        }
+        else if(Stage==Phase.Aligned) Stage=Phase.Ready;
+    }
+
+    public bool Replace()=>Stage==Phase.Bench && repair.open && Bag.Consume(spare);
+    public bool Collect()
+    {
+        if(Stage!=Phase.Bench || !repair.replaced || repair.screws!=15 || !Bag.AddItem(block))return false;
+        Stage=Phase.Repaired;
+        benchUnit.SetActive(false);
+        Close();
+        return true;
+    }
+    public void SetFlow(bool closed)
+    {
+        valve.localRotation=Quaternion.Euler(0,0,closed?135:0);
+        pump.hotSpot=closed?42:repair.aligned?34:78;
+        pump.operating=closed?26:repair.aligned?24:39;
+        pump.fault=!repair.aligned && !closed;
+        if(repair.aligned && !closed) {Stage=Phase.Aligned;Close();}
+    }
+
+    IEnumerator Boot()
+    {
+        Stage=Phase.Starting;
+        for(int i=0;i<6;i++)
+        {
+            yield return new WaitForSeconds(.65f);
+            indicators[i].SetActive(true);
+            BootCount=i+1;
+            Click();
+            display.Refresh();
+        }
+        coreLight.SetActive(true);
+        Stage=Phase.Online;
+        display.Refresh();
+        var fans=gameObject.AddComponent<AudioSource>();
+        fans.spatialBlend=1;fans.minDistance=2;fans.loop=true;fans.volume=.25f;
+        fans.clip=Resources.Load<AudioClip>("Deck/Hull");fans.Play();
+    }
+
+    void LateUpdate()
+    {
+        if(Inspecting) focus.Tick();
+        display?.Tick();
+    }
+
+    void OnDisable()=>Close();
+    void OnDestroy()
+    {
+        if(Current==this)Current=null;
+        foreach(var data in new[]{block,spare,wrench})if(data)
+        {
+            Destroy(data.icon.texture);Destroy(data.icon);Destroy(data);
+        }
+        foreach(var mat in new[]{steel,orange,green,graphite})if(mat)Destroy(mat);
+    }
+}

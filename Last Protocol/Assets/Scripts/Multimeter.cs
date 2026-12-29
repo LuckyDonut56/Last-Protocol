@@ -187,6 +187,8 @@ public sealed class Multimeter : MonoBehaviour, IInteractable
         }
         noticeUntil=0;
         count++;
+        if(count==2 && mode==Mode.Voltage)
+            attached.GetComponentInParent<ServerRoom>()?.Measure(attached,row);
     }
 
     void Warn(string text)
