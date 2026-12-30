@@ -14,7 +14,7 @@ Shader "Hidden/Last Protocol/Thermography"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4x4 _SensorVP;
+            float4x4 _SensorVP, _ToThermalSurface;
             float4 _HeatProfile;
             float4 _HeatCenter;
             float4 _HeatRadius;
@@ -23,7 +23,7 @@ Shader "Hidden/Last Protocol/Thermography"
             {
                 Data o;
                 o.pos=mul(_SensorVP,mul(unity_ObjectToWorld,p));
-                o.local=p.xyz;
+                o.local=mul(_ToThermalSurface,p).xyz;
                 o.normal=TransformObjectToWorldNormal(normal);
                 return o;
             }

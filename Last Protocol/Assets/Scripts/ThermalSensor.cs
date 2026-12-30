@@ -85,6 +85,7 @@ public sealed class ThermalSensor : System.IDisposable
                     surface.hotSpot,spot?1:0,surface.fault?-1:0));
                 if(spot)
                 {
+                    commands.SetGlobalMatrix("_ToThermalSurface",surface.transform.worldToLocalMatrix * renderer.localToWorldMatrix);
                     commands.SetGlobalVector(Center,surface.center);
                     commands.SetGlobalVector(Radius,surface.radii);
                 }

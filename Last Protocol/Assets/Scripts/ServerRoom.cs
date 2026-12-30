@@ -54,11 +54,13 @@ public sealed class ServerRoom : MonoBehaviour
     ServerPoint wrenchPoint, sparePoint;
     MeterPanel[] modules;
     ThermalSurface pump,otherPump;
-    Transform valve;
+    PumpService service;
     [SerializeField] Mesh lidMesh,screwMesh,powerMesh,driverMesh,wrenchMesh;
     PowerBench workbench;
     readonly GameObject[] indicators=new GameObject[6];
-    GameObject coreLight;
+    GameObject coreLight, startRing;
+    Transform startButton;
+    readonly System.Collections.Generic.List<Mesh> buttonMeshes=new();
     int measurements;
     ServerDisplay display;
     DeviceScreen focus;
@@ -99,12 +101,12 @@ public sealed class ServerRoom : MonoBehaviour
         otherPump=transform.Find("HX-01").GetComponent<ThermalSurface>();
         pump.hotSpot=otherPump.hotSpot=0;
         pump.operating=otherPump.operating=22;
-        valve=hx.Find("Valve 1");
+        service=new PumpService(this,player.GetComponentInChildren<Camera>(),hx,otherPump.transform,wrenchMesh);
         modules=GetComponentsInChildren<MeterPanel>();
         foreach(var panel in modules) Point(panel.transform,Module,panel.Module);
         Point(terminal,Terminal);
         Point(bench,Bench);
-        Point(core,Core);
+        MakeStartButton(core);
         Point(hx,Pump);
         for(int i=0;i<2;i++)
         {
@@ -133,7 +135,7 @@ public sealed class ServerRoom : MonoBehaviour
             for(int n=0;n<14;n++)
                 Detail(coreLight.transform,new Vector3(1.06f*side,1.24f+.074f*n,-.782f),new Vector3(.034f,.055f,.012f),green);
         coreLight.SetActive(false);
-        display=new ServerDisplay(this,terminal.Find("Diagnostics"),hx,core);
+        display=new ServerDisplay(this,terminal.Find("Diagnostics"),core);
     }
 
     static ItemData Part(string title,ServerPoint.Kind kind)
@@ -213,6 +215,32 @@ public sealed class ServerRoom : MonoBehaviour
         Destroy(collider);
         return part.transform;
     }
+    void MakeStartButton(Transform core)
+    {
+        var b=new PumpMesh(core,buttonMeshes);
+        b.Disc(0,0,0,.112f,.035f,PumpMesh.Black,48);
+        b.Disc(0,0,-.019f,.103f,.018f,PumpMesh.Steel,48);
+        b.Disc(0,0,-.029f,.092f,.009f,PumpMesh.Black,48);
+        var bezel=b.Part("Start switch",core,0,1.622f,-.834f);
+        b.Disc(0,0,0,.088f,.004f,0x6affbc,48);
+        startRing=b.Part("Ready light",bezel,0,0,-.034f).gameObject;
+        startRing.SetActive(false);
+        b.Disc(0,0,0,.077f,.036f,0x303a3e,48);
+        b.Disc(0,0,-.018f,.068f,.006f,PumpMesh.Black,48);
+        // Power symbol on the moving cap.
+        for(int i=4;i<=32;i++)
+        {
+            float a=i*10*Mathf.Deg2Rad;
+            b.Box(-.036f*Mathf.Sin(a),.036f*Mathf.Cos(a),-.022f,.008f,.009f,.002f,PumpMesh.White,i*10);
+        }
+        b.Box(0,.026f,-.022f,.009f,.045f,.002f,PumpMesh.White);
+        startButton=b.Part("LYRA start",bezel,0,0,-.047f,true);
+        Point(startButton,Core);
+        var hit=startButton.gameObject.AddComponent<MeshCollider>();
+        hit.sharedMesh=startButton.GetComponent<MeshFilter>().sharedMesh;
+        hit.convex=true;
+    }
+
     ServerPoint MakeWrench(Transform bench)
     {
         var t=new GameObject("Spanner").transform;
@@ -358,7 +386,7 @@ public sealed class ServerRoom : MonoBehaviour
     void Open(ServerPoint.Kind kind)
     {
         View=kind;
-        focus=new DeviceScreen(kind==Bench?workbench.View:display.Screen(kind));
+        focus=new DeviceScreen(kind==Bench?workbench.View:kind==Pump?service.View:display.Screen);
         focus.Focus(player);
         previousScale=Time.timeScale;
         Time.timeScale=0;
@@ -373,6 +401,7 @@ public sealed class ServerRoom : MonoBehaviour
     {
         if(!Inspecting) return;
         if(View==Bench) workbench.Exit();
+        if(View==Pump) service.Exit();
         focus.Restore();
         focus=null;
         Time.timeScale=previousScale;
@@ -397,13 +426,16 @@ public sealed class ServerRoom : MonoBehaviour
             otherPump.operating=24;otherPump.hotSpot=34;
             pump.operating=39;pump.hotSpot=78;pump.fault=true;
         }
-        else if(Stage==Phase.Aligned) Stage=Phase.Ready;
+        else if(Stage==Phase.Aligned)
+        {
+            Stage=Phase.Ready;
+            startRing.SetActive(true);
+        }
     }
 
     public bool Replace()=>Stage==Phase.Bench && repair.CanInstall && Bag.Consume(spare);
     public void SetFlow(bool closed)
     {
-        valve.localRotation=Quaternion.Euler(0,0,closed?135:0);
         pump.hotSpot=closed?42:repair.aligned?34:78;
         pump.operating=closed?26:repair.aligned?24:39;
         pump.fault=!repair.aligned && !closed;
@@ -413,6 +445,13 @@ public sealed class ServerRoom : MonoBehaviour
     IEnumerator Boot()
     {
         Stage=Phase.Starting;
+        startRing.SetActive(false);
+        for(float t=0;t<1;t+=Time.deltaTime/.26f)
+        {
+            startButton.localPosition=Vector3.forward*(-.047f+.011f*Mathf.Sin(Mathf.PI*t));
+            yield return null;
+        }
+        startButton.localPosition=Vector3.back*.047f;
         for(int i=0;i<6;i++)
         {
             yield return new WaitForSeconds(.65f);
@@ -422,6 +461,7 @@ public sealed class ServerRoom : MonoBehaviour
             display.Refresh();
         }
         coreLight.SetActive(true);
+        startRing.SetActive(true);
         Stage=Phase.Online;
         display.Refresh();
         var fans=gameObject.AddComponent<AudioSource>();
@@ -433,6 +473,7 @@ public sealed class ServerRoom : MonoBehaviour
     {
         if(Inspecting) focus.Tick();
         if(Inspecting && View==Bench) workbench.Tick();
+        service?.Tick(Inspecting && View==Pump);
         display?.Tick();
     }
 
@@ -444,6 +485,8 @@ public sealed class ServerRoom : MonoBehaviour
         {
             Destroy(data.icon.texture);Destroy(data.icon);Destroy(data);
         }
+        service?.Dispose();
+        foreach(var mesh in buttonMeshes) Destroy(mesh);
         if(green) Destroy(green);
     }
 }

@@ -8,19 +8,17 @@ using static ServerPoint.Kind;
 public sealed class ServerDisplay
 {
     readonly ServerRoom room;
-    readonly ServerRepair state;
-    readonly RectTransform terminal,pump,core;
+    readonly RectTransform terminal,core;
     RectTransform page;
     bool powered,log;
     static readonly Color ink=new Color32(10,30,35,255),panel=new Color32(25,57,62,255),
         mint=new Color32(153,237,207,255), amber=new Color32(255,198,108,255),paper=new Color32(232,242,236,255);
 
-    public ServerDisplay(ServerRoom owner,Transform monitor,Transform motor,Transform hub)
+    public ServerDisplay(ServerRoom owner,Transform monitor,Transform hub)
     {
-        room=owner; state=room.repair;
+        room=owner;
         var tilt=Quaternion.Euler(8,0,0);
         terminal=Surface(monitor,tilt*new Vector3(0,0,-.146f),tilt,1.18f);
-        pump=Surface(motor,new Vector3(0,1.1f,-.99f),Quaternion.identity,1.29f);
         core=Surface(hub,new Vector3(0,1.966f,-.89f),Quaternion.identity,.99f);
         core.sizeDelta=new Vector2(1200,354);
         Refresh();
@@ -37,10 +35,7 @@ public sealed class ServerDisplay
         return r;
     }
 
-    public RectTransform Screen(ServerPoint.Kind kind)=>kind switch
-    {
-        Pump=>pump,_=>terminal
-    };
+    public RectTransform Screen => terminal;
 
     public void Tick()
     {
@@ -77,7 +72,6 @@ public sealed class ServerDisplay
         Color fill=primary?mint:panel;
         var r=DeckUI.Panel(page,text,x,y,width,76,fill);
         TabletInteraction.Bind(r.GetComponent<Image>(),()=>{
-            state.feedback="";
             room.Click();
             action();
             Refresh();
@@ -95,15 +89,12 @@ public sealed class ServerDisplay
     public void Refresh()
     {
         powered=room.HasPower;
-        if(!room.Inspecting) {log=false;state.feedback="";}
-        bool align=room.Inspecting && room.View==Pump;
-        pump.gameObject.SetActive(align);
+        if(!room.Inspecting) log=false;
         Begin(core,false);
-        Text(room.Stage==Online?"КОМПЛЕКС В СЕТИ":room.Stage==Ready?"РАЗРЕШЁН ПУСК":"РЕЗЕРВ",0,0,1160,101,
+        Text(room.Stage==Online?"КОМПЛЕКС В СЕТИ":room.Stage==Starting?"ЗАПУСК":room.Stage==Ready?"РАЗРЕШЁН ПУСК":"РЕЗЕРВ",0,0,1160,101,
             room.Stage==Online?mint:amber,230,true);
         Begin(terminal,room.Inspecting && room.View==Terminal);
         TerminalPage();
-        if(align){ Begin(pump,true);Alignment(); }
     }
 
     void TerminalPage()
@@ -150,50 +141,5 @@ public sealed class ServerDisplay
         if(phase==Online)Button("Журнал событий",-254,-292,590,()=>log=true,true);
         else if(phase==Waiting || phase==Installed && room.BothOn || phase==Aligned)
             Button(phase==Waiting?"Начать диагностику":phase==Aligned?"Проверить контуры":"Пробный запуск",-254,-292,590,room.Test,true);
-    }
-
-    void Alignment()
-    {
-        Header("HX-02   /   привод насоса");
-        if(!state.drained)
-        {
-            Text("Контур B",0,163,1090,42,paper);
-            Text(state.stopped?"Привод отключён":"Защита сработала • отключите привод",0,76,1090,34,amber);
-            Text(state.closed?"Вентили закрыты   /   остаточное давление":"Подача и возврат открыты",0,-12,1090,32,paper);
-            Button(!state.stopped?"Отключить привод":!state.closed?"Перекрыть контур":"Сбросить давление",-246,-272,610,()=>{
-                if(!state.stopped)state.stopped=true;
-                else if(!state.closed){state.closed=true;room.SetFlow(true);}
-                else state.drained=true;
-            },true);
-            return;
-        }
-        Text(state.aligned?"Центровка проверена. Откройте контур.":!room.HasWrench?"Нужен ключ с верстака у входа.":
-            state.mounts!=3?"Ослабьте оба крепления.":"Совместите ось привода с валом насоса.",0,189,1095,32,paper);
-        float a=62+state.left*18,b=62+state.right*18;
-        Bar(285,62,435,20,mint);
-        Bar(286,62,51,70,mint);
-        var shaft=DeckUI.Panel(page,"Shaft",-190,(a+b)*.5f,Mathf.Sqrt(480*480+(a-b)*(a-b)),22,amber);
-        shaft.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(b-a,480)*Mathf.Rad2Deg);
-        for(int i=0;i<2;i++)
-        {
-            int id=i;
-            float x=i==0?-383:14;
-            if(state.aligned)continue;
-            if((state.mounts&(1<<i))==0)
-                Button("Крепление "+(i+1),x,-105,302,()=>{
-                    if(room.HasWrench)state.mounts|=1<<id;
-                });
-            else if(state.mounts==3)
-            {
-                Button("Выше",x-82,-105,153,()=>state.Adjust(id,1));
-                Button("Ниже",x+82,-105,153,()=>state.Adjust(id,-1));
-            }
-        }
-        if(state.aligned)Button("Открыть контур и запустить",-219,-290,655,()=>room.SetFlow(false),true);
-        else if(state.mounts==3)Button("Проверить вращение",-250,-290,600,()=>{
-            if(state.Centered && room.HasWrench)state.aligned=true;
-            else state.feedback=room.HasWrench?"Вал заедает. Проверьте высоту обеих опор.":"Возьмите гаечный ключ.";
-        },true);
-        Text(state.feedback,0,-202,1090,26,amber,56);
     }
 }

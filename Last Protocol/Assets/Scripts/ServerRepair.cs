@@ -1,8 +1,8 @@
 // Retain the positions of parts and fasteners when the player leaves a station.
 public sealed class ServerRepair
 {
-    public int mounts;
-    public bool stopped, closed, drained, aligned;
+    public int mounts, valves;
+    public bool stopped, drained, uncovered, aligned;
     public int Loose { get; private set; }
     public int Tested { get; private set; }
     public bool Open { get; private set; }
@@ -11,7 +11,6 @@ public sealed class ServerRepair
     public bool Assembled => Replaced && !Open && Loose==0;
     public bool CanInstall => Open && Empty && !Replaced;
     public int left=3,right=-2;
-    public string feedback="";
     public bool Centered => left==0 && right==0;
 
     public void Turn(int index)
@@ -49,6 +48,5 @@ public sealed class ServerRepair
         // The two supports set the height at each end of the shaft.
         if(side==0) left=UnityEngine.Mathf.Clamp(left+delta,-4,4);
         else right=UnityEngine.Mathf.Clamp(right+delta,-4,4);
-        feedback="";
     }
 }
