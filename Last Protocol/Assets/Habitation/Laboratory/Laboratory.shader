@@ -76,6 +76,32 @@ Shader "Last Protocol/Laboratory"
                 half3 normalLight=lerp(half3(1,.974,.951),half3(.98,.995,1),inner)+glow*half3(.64,.36,.10);
                 half3 emergency=half3(.98,.068,.025);
                 half3 lightColor=lerp(normalLight,emergency*_HabitationEmergency.y+.026*_HabitationEmergency.z,_HabitationEmergency.x);
+                // Crew quarters finishes, in laboratory room coordinates.
+                if(k==24 || k==26)
+                {
+                    float radius=length(p.xz);
+                    half3 lamp=half3(1,.933,.822);
+                    half3 fill=half3(.193,.225,.25);
+                    if(k==24)
+                    {
+                        float d=abs(radius-3.56);
+                        float aa=max(fwidth(radius),.0001);
+                        float trim=1-smoothstep(.15-aa,.15+aa,d);
+                        float ring=1-smoothstep(.075-aa,.075+aa,d);
+                        half3 ceiling=half3(.301,.328,.319)*(fill+lamp*(.23+.78*exp2(-d*2.3)));
+                        ceiling=lerp(ceiling,half3(.036,.039,.043),trim);
+                        return half4(lerp(ceiling,2.1*lamp,ring)*lightColor,1);
+                    }
+                    float u=atan2(p.z,p.x)*5.092958;
+                    float2 panel=abs(frac(float2(u+.5,p.y/2.23+.175))-.5);
+                    float2 delta=max(fwidth(float2(u,p.y/2.23)),.0001);
+                    float2 seam=saturate((float2(.006,.003)-panel)/delta+.5)*saturate(float2(.012,.006)/delta);
+                    float ao=lerp(.54,1,smoothstep(0,1.52,p.y))*(1-.45*smoothstep(2.7,3.32,p.y));
+                    float3 key=normalize(float3(p.x*(3.56-radius)/radius,3.65-p.y,p.z*(3.56-radius)/radius));
+                    half3 light=fill+lamp*(.54*saturate(dot(n,key))+.09*saturate(n.y));
+                    light+=lamp*(.28+.28*cos(6.28318*u*.25))*exp2(-1.2*(p.y-2.48)*(p.y-2.48));
+                    return half4(half3(.672,.638,.578)*light*ao*(1-.46*max(seam.x,seam.y))*lightColor,1);
+                }
                 float strip=smoothstep(.88,.97,cos(19*r.y))*smoothstep(.15,.24,r.y);
                 if(k==21) return half4((paint*.66+strip*.42)*lightColor,.096+rim*.36+strip*.09);
                 if(k>=14 && k<=16) return half4(paint*lightColor*1.65,1);

@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 public sealed class ReactorPower : MonoBehaviour
 {
@@ -26,7 +28,13 @@ public sealed class ReactorPower : MonoBehaviour
         Shader.SetGlobalVector(HabitationLighting, new Vector4(1f, .32f + .68f * pulse, 1f, 0f));
     }
 
-    void OnDestroy() => Shader.SetGlobalVector(HabitationLighting, Vector4.zero);
+    Volume blackout;
+
+    void OnDestroy()
+    {
+        if (blackout) Destroy(blackout.gameObject);
+        Shader.SetGlobalVector(HabitationLighting, Vector4.zero);
+    }
 
     void Awake()
     {
@@ -110,10 +118,18 @@ public sealed class ReactorPower : MonoBehaviour
         }
         var ambient=RenderSettings.ambientLight;
         var reflection=RenderSettings.reflectionIntensity;
+        // Fade the world, including baked and emissive surfaces, before the overlay HUD.
+        blackout = new GameObject("Reactor blackout").AddComponent<Volume>();
+        blackout.isGlobal = true;
+        blackout.priority = 1000;
+        blackout.weight = 0;
+        blackout.profile.Add<ColorAdjustments>().colorFilter.Override(Color.black);
+
         for(float t=0;t<9;t+=Time.deltaTime)
         {
             float dim=1-Mathf.SmoothStep(0,1,t/1.65f);
             float start=Mathf.SmoothStep(0,1,(t-2.4f)/2.6f);
+            blackout.weight = 1f - dim - start;
             float ramp=Mathf.Clamp01((t-2.4f)/6.6f);
             float normal = Mathf.SmoothStep(0f, 1f, (t - 5.5f) / 2.5f);
             Shader.SetGlobalVector(HabitationLighting, new Vector4(1f - normal, 0f, dim, 0f));
@@ -135,6 +151,8 @@ public sealed class ReactorPower : MonoBehaviour
             yield return null;
         }
         Shader.SetGlobalVector(HabitationLighting, Vector4.zero);
+        blackout.weight = 0;
+        Destroy(blackout.gameObject);
         Power=100;
         switching=false;
         enabled=false;
