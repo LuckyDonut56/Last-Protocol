@@ -303,7 +303,9 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
                 }
                 var reason=belt.Shift(delta);
                 if(reason!=null) { Fail(reason); return; }
-                Navigate($"shift {delta.x:0} {delta.y:0}");
+                // Refresh updates the live radar every frame, including during the maneuver.
+                if (page != "scan")
+                    Navigate($"shift {delta.x:0} {delta.y:0}");
                 break;
         }
         sound.PlayOneShot(accept);

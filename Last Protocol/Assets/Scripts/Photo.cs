@@ -39,6 +39,8 @@ public class Photo : MonoBehaviour, IInteractable
             "А я до сих пор помню\nто ноябрьское утро,\nкогда впервые взял её\nна руки.";
         DeckUI.Label(back.transform,message,0,0,456,590,29,UITheme.Main.ink,
             TMPro.TextAlignmentOptions.Left);
+        DeckUI.Label(back.transform,"07.11.2178",0,-258,456,50,29,UITheme.Main.ink,
+            TMPro.TextAlignmentOptions.Right);
         AddControls(shade);
     }
 
