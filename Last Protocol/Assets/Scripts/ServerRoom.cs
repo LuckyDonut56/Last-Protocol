@@ -180,11 +180,28 @@ public sealed class ServerRoom : MonoBehaviour
         }
         else
         {
-            for(int y=5;y<59;y++)for(int x=7;x<57;x++)
+            // Match the diagonal tool pose and insulated grip of the screwdriver.
+            var red=new Color32(210,24,31,255);
+            var shine=new Color32(245,248,247,255);
+            for(int y=0;y<64;y++)for(int x=0;x<64;x++)
             {
-                float d=Vector2.Distance(new Vector2(x,y),new Vector2(32,44));
-                if((d<15 && d>8 && (y<44 || Mathf.Abs(x-32)>7)) || (y<34 && Mathf.Abs(x-32)<5))
-                    pixels[y*64+x]=Color.white;
+                float along=(x-y)*.707107f;
+                float across=(x+y-63)*.707107f;
+                float width=Mathf.Abs(across);
+                float head=along+23;
+                float radius=Mathf.Sqrt(head*head+across*across);
+                Color32 colour=default;
+                if(along>=-18 && along<7 && width<3.7f)
+                    colour=across>2?shine:width<1.6f?new Color32(129,149,157,255):metal;
+                if(radius<11 && !(head<0 && width<5.4f || head>=0 && head+width*.48f<3.8f))
+                    colour=radius>9.5f && across>0?shine:across< -6?new Color32(142,157,164,255):metal;
+                if(along>=4 && along<34 && width<5.7f-Mathf.Max(0,along-32))
+                {
+                    colour=dark;
+                    if(along>6 && along<31 && !(width>3.5f && along%4<1.5f))
+                        colour=across>2?new Color32(255,66,55,255):across< -2?new Color32(143,12,17,255):red;
+                }
+                pixels[y*64+x]=colour;
             }
         }
         tex.SetPixels32(pixels);tex.Apply(false,true);
