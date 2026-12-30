@@ -19,35 +19,19 @@ public sealed class ServerRoom : MonoBehaviour
     public bool HasWrench => Has(wrench);
     public bool HasDriver => Has(driver);
     public bool HasSpare => Has(spare);
-    public bool ImagerDocked => imager && imager.Docked;
     public Multimeter Meter => System.Array.Find(Bag.slots,s=>s.item && s.item.meter)?.item.meter;
     public int BootCount {get;private set;}
     public ServerPoint.Kind View {get;private set;}
     public readonly ServerRepair repair=new();
     public string Objective => !HasPower ? null : Stage switch
     {
-        Phase.Waiting => "Серверная • проверьте терминал на палубе 01",
-        Phase.Electrical when !Measured && Isolated => "Включите PDB-02 для измерений",
-        Phase.Electrical when !Measured => "Сравните вход и выход блоков питания",
-        Phase.Electrical when !Isolated => "Обесточьте неисправную секцию",
-        Phase.Electrical => "Извлеките неисправный блок питания",
-        Phase.Bench when repair.Assembled => "Заберите блок с верстака",
-        Phase.Removed or Phase.Bench => "Отремонтируйте блок на верстаке",
-        Phase.Repaired => "Верните блок в щит PDB-02",
-        Phase.Installed when Isolated => "Включите питание PDB-02",
-        Phase.Installed when MainOff => "Включите питание PDB-01",
-        Phase.Installed => "Проверьте запуск на терминале",
-        Phase.Cooling when !Scanned => "Сравните насосы тепловизором",
-        Phase.Cooling => "Восстановите циркуляцию в контуре B",
-        Phase.Aligned => "Проверьте охлаждение на терминале",
-        Phase.Ready => "Запустите комплекс у центрального модуля",
-        Phase.Starting => "Загрузка серверов   "+BootCount+" / 6",
-        _=>null
+        Phase.Waiting => "Проведите диагностику серверной",
+        Phase.Starting or Phase.Online => null,
+        _ => "Почините серверную"
     };
 
     InventoryManager Bag=>InventoryManager.Instance;
     [SerializeField] Transform spareMount;
-    ThermalImager imager;
     ReactorRoom reactor;
     PlayerController player;
     ItemData driver,wrench,spare,block;
@@ -116,7 +100,6 @@ public sealed class ServerRoom : MonoBehaviour
         }
         workbench=new PowerBench(this,player.GetComponentInChildren<Camera>(),bench.Find("Spare module"),
             System.Array.Find(modules,m=>m.Module==5),lidMesh,screwMesh,powerMesh,driverMesh);
-        imager=FindAnyObjectByType<ThermalImager>();
         wrenchPoint=MakeWrench(bench);
         sparePoint=MakeSpare(spareMount);
         for(int i=0;i<6;i++)

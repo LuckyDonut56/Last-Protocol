@@ -126,17 +126,13 @@ public sealed class ServerDisplay
         Row("Распределение",!powered?"Нет данных":room.MainOff && room.Isolated?"Оба щита отключены":room.MainOff?"PDB-01 отключён":room.Isolated?"PDB-02 отключён":supply?"Норма":"Ошибка питания",1,supply);
         Row("Охлаждение",phase<Cooling?"Нет данных":phase==Cooling?"Малый расход • контур B":"Норма",2,phase>=Aligned);
         Row("Вычисления",phase==Online?"Все стойки в сети":phase==Starting?$"Загрузка {room.BootCount} / 6":"Остановлены",3,phase==Online);
-        string detail=phase switch
+        if(!powered || phase==Online || phase==Ready)
         {
-            Waiting=>"Сначала выполните самопроверку комплекса.",
-            Electrical when !room.Measured && !room.Isolated=>"Сравните вход и выход каждого блока. Мультиметр оставлен в общей каюте на палубе 02.",
-            Cooling when !room.Scanned && room.ImagerDocked=>"Сравните приводы тепловизором. Он в шкафу инженера у ноутбука в общей каюте на палубе 02.",
-            Cooling when !room.Scanned=>"Защита остановила запуск. Сравните температуру приводов тепловизором.",
-            Cooling=>"Перед разборкой перекройте контур. Гаечный ключ лежит на верстаке у входа.",
-            Online=>"Архив восстановлен. Доступен журнал событий.",
-            _=>room.Objective
-        };
-        Text(powered?detail:"Для диагностики требуется полное питание.",0,-164,1090,29,paper,113);
+            string detail=!powered ? "Для диагностики требуется полное питание."
+                : phase==Ready ? "Комплекс готов к запуску."
+                : "Архив восстановлен. Доступен журнал событий.";
+            Text(detail,0,-164,1090,29,paper,113);
+        }
         if(!powered)return;
         if(phase==Online)Button("Журнал событий",-254,-292,590,()=>log=true,true);
         else if(phase==Waiting || phase==Installed && room.BothOn || phase==Aligned)
