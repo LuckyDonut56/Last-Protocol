@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,11 +47,9 @@ public class HotbarUI : MonoBehaviour
             }
         }
     }
-    TMP_Text caption;
     RectTransform tabletHint;
     TMP_Text meterHint;
     ItemData[] shown;
-    int selected = -1;
 
     void Start()
     {
@@ -74,7 +72,6 @@ public class HotbarUI : MonoBehaviour
             icon.enabled = false;
             icons[i] = icon;
         }
-        caption = DeckUI.Label(root,"",0,74,650,40,t.smallSize,DeckUI.Paper);
         var canvas = GetComponentInParent<Canvas>().rootCanvas;
         tabletHint = DeckUI.Box(canvas.transform,"Tablet controls",0,0,258,84);
         tabletHint.anchorMin = tabletHint.anchorMax = tabletHint.pivot = Vector2.right;
@@ -94,12 +91,6 @@ public class HotbarUI : MonoBehaviour
     void Update()
     {
         int next = inventory.SelectedSlot;
-        if (next != selected || shown[next] != inventory.slots[next].item)
-        {
-            selected = next;
-            var item = inventory.slots[selected].item;
-            caption.text = item ? item.itemName : "";
-        }
         var equipped = inventory.slots[next].item;
         bool showHint = equipped && equipped.tablet && inventory.enabled && Time.timeScale > 0;
         if (tabletHint.gameObject.activeSelf != showHint) tabletHint.gameObject.SetActive(showHint);
@@ -117,7 +108,7 @@ public class HotbarUI : MonoBehaviour
                 icons[i].sprite = item ? item.icon : null;
                 icons[i].enabled = icons[i].sprite;
             }
-            views[i].Update(i == selected);
+            views[i].Update(i == next);
         }
     }
 }

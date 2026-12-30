@@ -1,4 +1,4 @@
-﻿Shader "Last Protocol/Server Bay"
+Shader "Last Protocol/Server Bay"
 {
     Properties
     {
@@ -61,7 +61,21 @@
                 if(k==2) return half4(1.55*base,1);
                 if(k==3 || k==4)
                 {
-                    clip(SAMPLE_TEXTURE2D(_Markings,sampler_Markings,i.uv.xy).r-.46);
+                    // Markings.png has four columns and sixteen rows, counted from the top.
+                    int2 cell = (int2)floor(float2(i.uv.x, 1-i.uv.y)*float2(4,16));
+                    int id = cell.y*4 + cell.x;
+                    // Rack, cooling, cabinet, drawer and ESD lettering.
+                    if (id<=5 || (id>=8 && id<=15) || (id>=18 && id<=25) || id==50 || id==51 || id==53)
+                        discard;
+                    float2 uv = i.uv.xy;
+                    // Center the second glyph of 01–06 without changing its size.
+                    if (id>=40 && id<=45)
+                    {
+                        float x = frac(uv.x*4);
+                        clip(.19-abs(x-.5));
+                        uv.x += (id==40 ? 75.5 : 88.0)/2048.0;
+                    }
+                    clip(SAMPLE_TEXTURE2D(_Markings,sampler_Markings,uv).r-.46);
                     if(k==4) return half4(base,1);
                 }
                 float grain=frac(52.982*frac(dot(floor(p*620),float3(.06711,.00583,.0341))))-.5;

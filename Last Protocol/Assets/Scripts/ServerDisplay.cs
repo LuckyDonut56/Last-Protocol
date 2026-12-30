@@ -135,15 +135,15 @@ public sealed class ServerDisplay
             Text(name,-284,y,530,32,paper);
             Text(value,268,y,570,32,ok?mint:amber);
         }
-        bool supply=phase>=Installed && !room.Isolated;
+        bool supply=phase>=Installed && room.BothOn;
         Row("Ввод сети",powered?"Питание восстановлено":"Резерв • ждём реактор",0,powered);
-        Row("Распределение",!powered?"Нет данных":room.Isolated?"PDB-02 отключён":supply?"Норма":"Ошибка питания",1,supply);
+        Row("Распределение",!powered?"Нет данных":room.MainOff && room.Isolated?"Оба щита отключены":room.MainOff?"PDB-01 отключён":room.Isolated?"PDB-02 отключён":supply?"Норма":"Ошибка питания",1,supply);
         Row("Охлаждение",phase<Cooling?"Нет данных":phase==Cooling?"Малый расход • контур B":"Норма",2,phase>=Aligned);
         Row("Вычисления",phase==Online?"Все стойки в сети":phase==Starting?$"Загрузка {room.BootCount} / 6":"Остановлены",3,phase==Online);
         string detail=phase switch
         {
             Waiting=>"Сначала выполните самопроверку комплекса.",
-            Electrical when !room.Measured=>"Сравните вход и выход каждого блока. Мультиметр оставлен в общей каюте на палубе 02.",
+            Electrical when !room.Measured && !room.Isolated=>"Сравните вход и выход каждого блока. Мультиметр оставлен в общей каюте на палубе 02.",
             Cooling when !room.Scanned && room.ImagerDocked=>"Сравните приводы тепловизором. Он в шкафу инженера у ноутбука в общей каюте на палубе 02.",
             Cooling when !room.Scanned=>"Защита остановила запуск. Сравните температуру приводов тепловизором.",
             Cooling=>"Перед разборкой перекройте контур. Гаечный ключ лежит на верстаке у входа.",
@@ -153,7 +153,7 @@ public sealed class ServerDisplay
         Text(powered?detail:"Для диагностики требуется полное питание.",0,-164,1090,29,paper,113);
         if(!powered)return;
         if(phase==Online)Button("Журнал событий",-254,-292,590,()=>log=true,true);
-        else if(phase==Waiting || phase==Installed && !room.Isolated || phase==Aligned)
+        else if(phase==Waiting || phase==Installed && room.BothOn || phase==Aligned)
             Button(phase==Waiting?"Начать диагностику":phase==Aligned?"Проверить контуры":"Пробный запуск",-254,-292,590,room.Test,true);
     }
 

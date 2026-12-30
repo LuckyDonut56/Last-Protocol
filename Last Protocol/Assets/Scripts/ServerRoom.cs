@@ -11,7 +11,9 @@ public sealed class ServerRoom : MonoBehaviour
     public Phase Stage {get;private set;}
     public bool Inspecting => focus!=null;
     public bool HasPower => reactor && reactor.Power==100;
+    public bool MainOff {get;private set;}
     public bool Isolated {get;private set;}
+    public bool BothOn => !MainOff && !Isolated;
     public bool Scanned {get;private set;}
     public bool Measured => measurements==3;
     public bool HasWrench => Has(wrench);
@@ -25,12 +27,14 @@ public sealed class ServerRoom : MonoBehaviour
     public string Objective => !HasPower ? null : Stage switch
     {
         Phase.Waiting => "Серверная • проверьте терминал на палубе 01",
+        Phase.Electrical when !Measured && Isolated => "Включите PDB-02 для измерений",
         Phase.Electrical when !Measured => "Сравните вход и выход блоков питания",
         Phase.Electrical when !Isolated => "Обесточьте неисправную секцию",
         Phase.Electrical => "Извлеките неисправный блок питания",
         Phase.Removed or Phase.Bench => "Отремонтируйте блок на верстаке",
         Phase.Repaired => "Верните блок в щит PDB-02",
         Phase.Installed when Isolated => "Включите питание PDB-02",
+        Phase.Installed when MainOff => "Включите питание PDB-01",
         Phase.Installed => "Проверьте запуск на терминале",
         Phase.Cooling when !Scanned => "Сравните насосы тепловизором",
         Phase.Cooling => "Восстановите циркуляцию в контуре B",
@@ -49,7 +53,7 @@ public sealed class ServerRoom : MonoBehaviour
     ServerPoint wrenchPoint, sparePoint;
     MeterPanel[] modules;
     ThermalSurface pump,otherPump;
-    Transform breaker,valve;
+    Transform valve;
     GameObject benchUnit;
     readonly GameObject[] indicators=new GameObject[6];
     GameObject coreLight;
@@ -92,21 +96,23 @@ public sealed class ServerRoom : MonoBehaviour
         var bench=transform.Find("Service bench");
         var core=transform.Find("LYRA");
         var hx=transform.Find("HX-02");
-        var pdb=transform.Find("PDB-02");
         pump=hx.GetComponent<ThermalSurface>();
         otherPump=transform.Find("HX-01").GetComponent<ThermalSurface>();
         pump.hotSpot=otherPump.hotSpot=0;
         pump.operating=otherPump.operating=22;
         valve=hx.Find("Valve 1");
-        breaker=pdb.Find("Isolator 1");
         modules=GetComponentsInChildren<MeterPanel>();
         foreach(var panel in modules) Point(panel.transform,Module,panel.Module);
         Point(terminal,Terminal);
         Point(bench,Bench);
         Point(core,Core);
         Point(hx,Pump);
-        Point(breaker,Breaker);
-        Box(breaker,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
+        for(int i=0;i<2;i++)
+        {
+            var handle=transform.Find($"PDB-0{i+1}/Isolator {i}");
+            Point(handle,Breaker,i+1);
+            Box(handle,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
+        }
         benchUnit=bench.Find("Spare module").gameObject;
         benchUnit.SetActive(false);
         imager=FindAnyObjectByType<ThermalImager>();
@@ -210,8 +216,8 @@ public sealed class ServerRoom : MonoBehaviour
 
     public bool Available(ServerPoint p) => !Inspecting && p.kind switch
     {
-        Module => Stage==Phase.Electrical && Isolated || Stage==Phase.Repaired && p.index==5,
-        Breaker => Stage==Phase.Electrical || Stage==Phase.Installed && Isolated,
+        Module => Stage==Phase.Electrical && Measured && Isolated && p.index>=4 || Stage==Phase.Repaired && p.index==5,
+        Breaker => Stage<=Phase.Installed && (p.index==1 || Stage<=Phase.Electrical || Stage==Phase.Installed),
         Pump => Stage==Phase.Cooling,
         Bench => Stage==Phase.Removed || Stage==Phase.Bench,
         Core => Stage==Phase.Ready,
@@ -222,14 +228,13 @@ public sealed class ServerRoom : MonoBehaviour
     {
         Wrench or Spare => "Взять",
         Module => Stage==Phase.Repaired?"Установить":"Извлечь",
-        Breaker => Isolated?"Включить":"Отключить",
+        Breaker => (p.index==1?MainOff:Isolated)?"Включить":"Отключить",
         Core => "Запустить",
         Pump or Bench => "Осмотреть",
         _=>"Терминал"
     };
     public string Hint(ServerPoint p)
     {
-        if(p.kind==Breaker && !Measured) return "Проверьте вход и выход мультиметром";
         if(p.kind==Module && p.index!=5) return "Этот блок исправен";
         if(p.kind==Pump && !Scanned) return "Проверьте привод тепловизором";
         if((p.kind is Wrench or Spare || p.kind==Module && Stage==Phase.Electrical)
@@ -257,9 +262,12 @@ public sealed class ServerRoom : MonoBehaviour
                 if(Bag.AddItem(p.kind==Wrench?wrench:spare))p.gameObject.SetActive(false);
                 break;
             case Breaker:
-                Isolated=!Isolated;
-                breaker.localRotation=Quaternion.Euler(0,0,Isolated?90:0);
-                foreach(var panel in modules)if(panel.Module>=4)panel.Isolated=Isolated;
+                bool off=p.index==1?!MainOff:!Isolated;
+                if(p.index==1) MainOff=off;
+                else Isolated=off;
+                p.transform.localRotation=Quaternion.Euler(0,0,off?90:0);
+                foreach(var panel in modules)
+                    if((panel.Module<=3?1:2)==p.index) panel.Isolated=off;
                 break;
             case Module:
                 var face=p.GetComponent<MeterPanel>();
@@ -332,7 +340,7 @@ public sealed class ServerRoom : MonoBehaviour
     {
         if(!HasPower) return;
         if(Stage==Phase.Waiting) Stage=Phase.Electrical;
-        else if(Stage==Phase.Installed && !Isolated)
+        else if(Stage==Phase.Installed && BothOn)
         {
             Stage=Phase.Cooling;
             otherPump.operating=24;otherPump.hotSpot=34;
