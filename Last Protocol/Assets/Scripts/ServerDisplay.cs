@@ -9,19 +9,17 @@ public sealed class ServerDisplay
 {
     readonly ServerRoom room;
     readonly ServerRepair state;
-    readonly RectTransform terminal,bench,pump,core;
+    readonly RectTransform terminal,pump,core;
     RectTransform page;
     bool powered,log;
-    int selected=-1;
     static readonly Color ink=new Color32(10,30,35,255),panel=new Color32(25,57,62,255),
         mint=new Color32(153,237,207,255), amber=new Color32(255,198,108,255),paper=new Color32(232,242,236,255);
 
-    public ServerDisplay(ServerRoom owner,Transform monitor,Transform desk,Transform motor,Transform hub)
+    public ServerDisplay(ServerRoom owner,Transform monitor,Transform motor,Transform hub)
     {
         room=owner; state=room.repair;
         var tilt=Quaternion.Euler(8,0,0);
         terminal=Surface(monitor,tilt*new Vector3(0,0,-.146f),tilt,1.18f);
-        bench=Surface(desk,new Vector3(0,1.115f,0),Quaternion.Euler(90,0,0),1.18f);
         pump=Surface(motor,new Vector3(0,1.1f,-.94f),Quaternion.identity,1.29f);
         core=Surface(hub,new Vector3(0,1.966f,-.89f),Quaternion.identity,.99f);
         core.sizeDelta=new Vector2(1200,354);
@@ -41,7 +39,7 @@ public sealed class ServerDisplay
 
     public RectTransform Screen(ServerPoint.Kind kind)=>kind switch
     {
-        ServerPoint.Kind.Bench=>bench,Pump=>pump,_=>terminal
+        Pump=>pump,_=>terminal
     };
 
     public void Tick()
@@ -98,16 +96,13 @@ public sealed class ServerDisplay
     {
         powered=room.HasPower;
         if(!room.Inspecting) {log=false;state.feedback="";}
-        bool work=room.Inspecting && room.View==ServerPoint.Kind.Bench;
         bool align=room.Inspecting && room.View==Pump;
-        bench.gameObject.SetActive(work);
         pump.gameObject.SetActive(align);
         Begin(core,false);
         Text(room.Stage==Online?"КОМПЛЕКС В СЕТИ":room.Stage==Ready?"РАЗРЕШЁН ПУСК":"РЕЗЕРВ",0,0,1160,101,
             room.Stage==Online?mint:amber,230,true);
         Begin(terminal,room.Inspecting && room.View==Terminal);
         TerminalPage();
-        if(work){ Begin(bench,true);Workbench(); }
         if(align){ Begin(pump,true);Alignment(); }
     }
 
@@ -155,56 +150,6 @@ public sealed class ServerDisplay
         if(phase==Online)Button("Журнал событий",-254,-292,590,()=>log=true,true);
         else if(phase==Waiting || phase==Installed && room.BothOn || phase==Aligned)
             Button(phase==Waiting?"Начать диагностику":phase==Aligned?"Проверить контуры":"Пробный запуск",-254,-292,590,room.Test,true);
-    }
-
-    void Workbench()
-    {
-        Header("Верстак   /   блок 05");
-        if(!state.open || state.replaced)
-        {
-            Bar(0,5,1000,376,panel);
-            bool done=state.replaced && state.screws==15;
-            string info=done?"Сборка завершена":!room.HasDriver?"Нужна отвёртка":state.replaced?"Затяните винты крышки":"Открутите четыре винта";
-            Text(info,0,40,770,40,paper,94,true);
-            Text("PDB-02     /     24 V",0,-38,680,28,mint,60,true);
-            for(int i=0;i<4;i++)
-            {
-                int id=i;
-                if((state.screws&(1<<i))==0)
-                    Button(" + ",i%2==0?-425:425,i<2?132:-122,88,()=>{
-                        if(room.HasDriver)state.Screw(id);
-                        else state.feedback="Нужна отвёртка из криоотсека.";
-                    },true);
-            }
-            if(done)Button("Забрать блок",-302,-295,492,()=>{if(!room.Collect())state.feedback="Освободите слот инвентаря.";},true);
-        }
-        else
-        {
-            Text("Стенд прозвонки   /   выберите узел для проверки",0,179,1090,33,paper);
-            string[] names={"Фильтр","Силовой модуль","Стабилизатор"};
-            Bar(0,50,836,7,mint);
-            for(int i=0;i<3;i++)
-            {
-                int id=i;
-                float x=(i-1)*378;
-                Button(names[i],x,50,335,()=>{
-                    if(!room.HasMeter){state.feedback="Подключите мультиметр из общей каюты.";return;}
-                    selected=id;
-                    state.tested|=1<<id;
-                },selected==id);
-                Text((state.tested&(1<<i))==0?"—":i==1?"OL":"0.3 Ом",x,-40,320,36,i==1?amber:mint,72,true);
-            }
-            if(selected>=0)
-            {
-                Text(room.HasSpare?"Запасной модуль подключён к стенду.":"Силовой модуль в шкафу инженера у ноутбука в общей каюте на палубе 02.",0,-146,1090,29,paper);
-                Button("Заменить выбранный узел",-245,-292,610,()=>{
-                    if(selected!=1)state.feedback="Узел исправен. Проверьте остальные.";
-                    else if(room.Replace())state.replaced=true;
-                    else state.feedback="Нужен модуль из шкафа инженера на палубе 02.";
-                },true);
-            }
-        }
-        Text(state.feedback,0,-227,1090,26,amber,48);
     }
 
     void Alignment()

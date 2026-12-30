@@ -206,9 +206,58 @@ public sealed class Multimeter : MonoBehaviour, IInteractable
         if(buzzer && buzzer.isPlaying) buzzer.Stop();
     }
 
+    // During bench inspection the same instrument and probes rest on the work surface.
+    bool onBench;
+    public void BenchReading(Transform unit, int connected, float contactZ, bool fault)
+    {
+        if(!onBench)
+        {
+            Disconnect();
+            onBench=true;
+            model.gameObject.SetActive(true);
+            dial.localRotation=Quaternion.Euler(0,0,-26.5f);
+            units.text="Ом";
+        }
+        transform.localScale=Vector3.one*1.35f;
+        transform.SetPositionAndRotation(unit.TransformPoint(-.69f,-.243f,1.02f),
+            unit.rotation*Quaternion.Euler(90,0,0));
+        value.text=connected==2 ? fault?"OL":"0.3" : "---";
+        for(int i=0;i<2;i++)
+        {
+            var probe=probes[i];
+            int side=i==0?-1:1;
+            if(i<connected)
+            {
+                var tip=unit.TransformPoint(i==0 ? .152f : .085f,.267f,contactZ);
+                var axis=unit.TransformDirection(i==0?-.47f:.47f,-1,.49f);
+                probe.SetPositionAndRotation(tip,Quaternion.LookRotation(unit.forward,axis));
+            }
+            else
+            {
+                probe.localRotation=Quaternion.identity;
+                probe.localPosition=new Vector3(side*.074f,.078f,0);
+            }
+            var a=model.TransformPoint(side*.021f,-.076f,-.033f);
+            var b=probe.TransformPoint(0,-.144f,0);
+            var bend=a-unit.forward*.1f+unit.up*.025f;
+            var end=i<connected ? b-unit.right*.22f+unit.up*.065f : b-unit.forward*.1f;
+            DrawLead(i,a,bend,end,b);
+        }
+    }
+
+    public void LeaveBench()
+    {
+        if(!onBench) return;
+        onBench=false;
+        model.gameObject.SetActive(false);
+        Disconnect();
+        Refresh();
+        PlaceLeads();
+    }
+
     void LateUpdate()
     {
-        if(!carried) return;
+        if(!carried || onBench) return;
         bool visible=Selected();
         if(visible!=model.gameObject.activeSelf) model.gameObject.SetActive(visible);
         if(!visible){Disconnect();return;}
@@ -296,14 +345,19 @@ public sealed class Multimeter : MonoBehaviour, IInteractable
             Vector3 bend=a-model.up*.086f*model.lossyScale.x-model.forward*.023f;
             Vector3 end=i<count ? b-attached.transform.forward*.12f-Vector3.up*.32f :
                 b-model.up*.063f*model.lossyScale.x;
-            for(int j=0;j<curve.Length;j++)
-            {
-                float t=(float)j/(curve.Length-1);
-                float u=1-t;
-                curve[j]=u*u*u*a+3*u*u*t*bend+3*u*t*t*end+t*t*t*b;
-            }
-            leads[i].SetPositions(curve);
+            DrawLead(i,a,bend,end,b);
         }
+    }
+
+    void DrawLead(int i,Vector3 a,Vector3 bend,Vector3 end,Vector3 b)
+    {
+        for(int j=0;j<curve.Length;j++)
+        {
+            float t=(float)j/(curve.Length-1);
+            float u=1-t;
+            curve[j]=u*u*u*a+3*u*u*t*bend+3*u*t*t*end+t*t*t*b;
+        }
+        leads[i].SetPositions(curve);
     }
 
     static Sprite Icon()

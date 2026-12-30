@@ -48,7 +48,7 @@ public class HotbarUI : MonoBehaviour
         }
     }
     RectTransform tabletHint;
-    TMP_Text meterHint;
+    TMP_Text meterHint,caption;
     ItemData[] shown;
 
     void Start()
@@ -60,6 +60,7 @@ public class HotbarUI : MonoBehaviour
         root.anchoredPosition = new Vector2(0,82);
         int n = inventory.slots.Length;
         var t = UITheme.Main;
+        caption=DeckUI.Label(root,"",0,t.slotWidth*.5f+28,650,40,t.smallSize,DeckUI.Paper);
         views = new SlotView[n];
         icons = new Image[n];
         shown = new ItemData[n];
@@ -92,6 +93,7 @@ public class HotbarUI : MonoBehaviour
     {
         int next = inventory.SelectedSlot;
         var equipped = inventory.slots[next].item;
+        caption.text=equipped ? equipped.itemName : "";
         bool showHint = equipped && equipped.tablet && inventory.enabled && Time.timeScale > 0;
         if (tabletHint.gameObject.activeSelf != showHint) tabletHint.gameObject.SetActive(showHint);
         bool showMeter = equipped && equipped.meter && equipped.meter.InHand;

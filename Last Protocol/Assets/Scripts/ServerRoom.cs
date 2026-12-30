@@ -20,7 +20,7 @@ public sealed class ServerRoom : MonoBehaviour
     public bool HasDriver => Has(driver);
     public bool HasSpare => Has(spare);
     public bool ImagerDocked => imager && imager.Docked;
-    public bool HasMeter => System.Array.Exists(Bag.slots,s=>s.item && s.item.meter);
+    public Multimeter Meter => System.Array.Find(Bag.slots,s=>s.item && s.item.meter)?.item.meter;
     public int BootCount {get;private set;}
     public ServerPoint.Kind View {get;private set;}
     public readonly ServerRepair repair=new();
@@ -31,6 +31,7 @@ public sealed class ServerRoom : MonoBehaviour
         Phase.Electrical when !Measured => "Сравните вход и выход блоков питания",
         Phase.Electrical when !Isolated => "Обесточьте неисправную секцию",
         Phase.Electrical => "Извлеките неисправный блок питания",
+        Phase.Bench when repair.Assembled => "Заберите блок с верстака",
         Phase.Removed or Phase.Bench => "Отремонтируйте блок на верстаке",
         Phase.Repaired => "Верните блок в щит PDB-02",
         Phase.Installed when Isolated => "Включите питание PDB-02",
@@ -54,7 +55,8 @@ public sealed class ServerRoom : MonoBehaviour
     MeterPanel[] modules;
     ThermalSurface pump,otherPump;
     Transform valve;
-    GameObject benchUnit;
+    [SerializeField] Mesh lidMesh,screwMesh,powerMesh,driverMesh;
+    PowerBench workbench;
     readonly GameObject[] indicators=new GameObject[6];
     GameObject coreLight;
     int measurements;
@@ -64,7 +66,7 @@ public sealed class ServerRoom : MonoBehaviour
     AudioClip relay;
     bool handVisible;
     float previousScale;
-    Material steel,orange,graphite,green;
+    Material steel,orange,green;
 
     void Awake() => Current=this;
 
@@ -87,11 +89,10 @@ public sealed class ServerRoom : MonoBehaviour
         relay=Resources.Load<AudioClip>("Deck/Relay");
         steel=Finish(new Color(.77f,.84f,.86f));
         orange=Finish(new Color(1,.62f,.14f));
-        graphite=Finish(new Color(.19f,.23f,.24f));
         green=Finish(new Color(.19f,1,.7f));
-        wrench=Part("Гаечный ключ",false);
-        spare=Part("Силовой модуль",true);
-        block=Part("Блок питания 05",true);
+        wrench=Part("Гаечный ключ",Wrench);
+        spare=Part("Силовой модуль PM-24",Spare);
+        block=Part("Блок питания 5",Module);
         var terminal=transform.Find("Diagnostic station");
         var bench=transform.Find("Service bench");
         var core=transform.Find("LYRA");
@@ -113,10 +114,11 @@ public sealed class ServerRoom : MonoBehaviour
             Point(handle,Breaker,i+1);
             Box(handle,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
         }
-        benchUnit=bench.Find("Spare module").gameObject;
-        benchUnit.SetActive(false);
+        workbench=new PowerBench(this,player.GetComponentInChildren<Camera>(),bench.Find("Spare module"),
+            System.Array.Find(modules,m=>m.Module==5),lidMesh,screwMesh,powerMesh,driverMesh);
         imager=FindAnyObjectByType<ThermalImager>();
         wrenchPoint=MakeWrench(bench);
+        block.heldPrefab=workbench.HeldTemplate(Bag.handPoint);
         sparePoint=MakeSpare(spareMount);
         for(int i=0;i<6;i++)
         {
@@ -134,22 +136,57 @@ public sealed class ServerRoom : MonoBehaviour
             for(int n=0;n<14;n++)
                 Detail(coreLight.transform,new Vector3(1.06f*side,1.24f+.074f*n,-.782f),new Vector3(.034f,.055f,.012f),green);
         coreLight.SetActive(false);
-        display=new ServerDisplay(this,terminal.Find("Diagnostics"),bench,hx,core);
+        display=new ServerDisplay(this,terminal.Find("Diagnostics"),hx,core);
     }
 
-    static ItemData Part(string title,bool cartridge)
+    static ItemData Part(string title,ServerPoint.Kind kind)
     {
         var data=ScriptableObject.CreateInstance<ItemData>();
         data.itemName=title;
         var tex=new Texture2D(64,64,TextureFormat.RGBA32,false);
         var pixels=new Color32[4096];
-        for(int y=5;y<59;y++)for(int x=7;x<57;x++)
+        void Fill(int x,int y,int w,int h,Color32 tint)
         {
-            float d=Vector2.Distance(new Vector2(x,y),new Vector2(32,44));
-            if(cartridge && y>13 && y<51)
-                pixels[y*64+x]=x%7<2 && y>21 && y<44 ? Color.black : new Color32(224,159,70,255);
-            if(!cartridge && ((d<15 && d>8 && (y<44 || Mathf.Abs(x-32)>7)) || (y<34 && Mathf.Abs(x-32)<5)))
-                pixels[y*64+x]=Color.white;
+            for(int j=y;j<y+h;j++)
+                for(int i=x;i<x+w;i++) pixels[j*64+i]=tint;
+        }
+        var dark=new Color32(24,33,40,255);
+        var metal=new Color32(190,205,207,255);
+        var mint=new Color32(109,230,180,255);
+        if(kind==Module)
+        {
+            // White cassette with a dark face and three pairs of sockets.
+            Fill(11,4,42,56,metal);
+            Fill(11,4,42,47,Color.white);
+            Fill(15,8,34,35,dark);
+            Fill(28,45,8,4,dark);
+            for(int i=0;i<3;i++)
+            {
+                int y=13+i*10;
+                Fill(18,y,6,6,i==0?mint:metal);
+                Fill(28,y+2,8,2,Color.white);
+                Fill(40,y,6,6,i==0?mint:new Color32(248,73,52,255));
+            }
+        }
+        else if(kind==Spare)
+        {
+            // PM-24 board, aluminium fins, copper winding and edge contacts.
+            var copper=new Color32(250,158,58,255);
+            Fill(3,11,58,43,new Color32(38,128,87,255));
+            Fill(7,24,50,26,dark);
+            for(int i=0;i<6;i++) Fill(9+i*4,25,2,24,metal);
+            Fill(37,29,17,16,copper);
+            for(int i=0;i<4;i++) Fill(39+i*4,29,1,16,new Color32(159,72,32,255));
+            for(int i=0;i<8;i++) Fill(13+i*5,7,3,7,copper);
+        }
+        else
+        {
+            for(int y=5;y<59;y++)for(int x=7;x<57;x++)
+            {
+                float d=Vector2.Distance(new Vector2(x,y),new Vector2(32,44));
+                if((d<15 && d>8 && (y<44 || Mathf.Abs(x-32)>7)) || (y<34 && Mathf.Abs(x-32)<5))
+                    pixels[y*64+x]=Color.white;
+            }
         }
         tex.SetPixels32(pixels);tex.Apply(false,true);
         data.icon=Sprite.Create(tex,new Rect(0,0,64,64),Vector2.one*.5f);
@@ -195,12 +232,9 @@ public sealed class ServerRoom : MonoBehaviour
     }
     ServerPoint MakeSpare(Transform t)
     {
-        Detail(t,Vector3.zero,new Vector3(.414f,.243f,.196f),graphite);
-        for(int i=-4;i<=4;i++)
-            Detail(t,new Vector3(i*.031f,0,-.105f),new Vector3(.014f,.183f,.041f),steel);
-        foreach(int side in new[]{-1,1})
-            Detail(t,new Vector3(side*.179f,0,-.112f),new Vector3(.039f,.206f,.047f),orange);
-        Box(t,Vector3.back*.019f,new Vector3(.42f,.243f,.236f));
+        workbench.MarkSpare(t);
+        var bounds=t.GetComponent<MeshFilter>().sharedMesh.bounds;
+        Box(t,bounds.center,bounds.size);
         return Point(t,Spare);
     }
 
@@ -230,6 +264,8 @@ public sealed class ServerRoom : MonoBehaviour
         Module => Stage==Phase.Repaired?"Установить":"Извлечь",
         Breaker => (p.index==1?MainOff:Isolated)?"Включить":"Отключить",
         Core => "Запустить",
+        Bench when Stage==Phase.Removed => "Положить блок",
+        Bench when repair.Assembled => "Взять",
         Pump or Bench => "Осмотреть",
         _=>"Терминал"
     };
@@ -237,7 +273,7 @@ public sealed class ServerRoom : MonoBehaviour
     {
         if(p.kind==Module && p.index!=5) return "Этот блок исправен";
         if(p.kind==Pump && !Scanned) return "Проверьте привод тепловизором";
-        if((p.kind is Wrench or Spare || p.kind==Module && Stage==Phase.Electrical)
+        if((p.kind is Wrench or Spare || p.kind==Bench && repair.Assembled || p.kind==Module && Stage==Phase.Electrical)
             && !System.Array.Exists(Bag.slots,s=>s.IsEmpty())) return "Инвентарь заполнен";
         return null;
     }
@@ -273,28 +309,33 @@ public sealed class ServerRoom : MonoBehaviour
                 var face=p.GetComponent<MeterPanel>();
                 if(Stage==Phase.Electrical)
                 {
-                    if(!Bag.AddItem(block)) return;
+                    if(!TakeBlock()) return;
                     Stage=Phase.Removed;
-                    face.transform.localPosition+=Vector3.forward*.013f;
+                    face.Removed=true;
                     face.GetComponent<MeshRenderer>().enabled=false;
                     face.GetComponentInChildren<Canvas>().enabled=false;
                 }
                 else
                 {
                     if(!Bag.Consume(block))return;
-                    face.transform.localPosition-=Vector3.forward*.013f;
+                    face.Removed=false;
                     face.GetComponent<MeshRenderer>().enabled=true;
                     face.GetComponentInChildren<Canvas>().enabled=true;
                     face.Repair();
                     Stage=Phase.Installed;
                 }
                 break;
+            case Bench when repair.Assembled:
+                if(!TakeBlock()) return;
+                workbench.Remove();
+                Stage=Phase.Repaired;
+                break;
             case Bench:
                 if(Stage==Phase.Removed)
                 {
                     if(!Bag.Consume(block)) return;
                     Stage=Phase.Bench;
-                    benchUnit.SetActive(true);
+                    workbench.Place();
                 }
                 Open(p.kind);break;
             case Core: StartCoroutine(Boot());break;
@@ -308,7 +349,7 @@ public sealed class ServerRoom : MonoBehaviour
     void Open(ServerPoint.Kind kind)
     {
         View=kind;
-        focus=new DeviceScreen(display.Screen(kind));
+        focus=new DeviceScreen(kind==Bench?workbench.View:display.Screen(kind));
         focus.Focus(player);
         previousScale=Time.timeScale;
         Time.timeScale=0;
@@ -322,6 +363,7 @@ public sealed class ServerRoom : MonoBehaviour
     public void Close()
     {
         if(!Inspecting) return;
+        if(View==Bench) workbench.Exit();
         focus.Restore();
         focus=null;
         Time.timeScale=previousScale;
@@ -349,15 +391,15 @@ public sealed class ServerRoom : MonoBehaviour
         else if(Stage==Phase.Aligned) Stage=Phase.Ready;
     }
 
-    public bool Replace()=>Stage==Phase.Bench && repair.open && Bag.Consume(spare);
-    public bool Collect()
+    public bool Replace()=>Stage==Phase.Bench && repair.CanInstall && Bag.Consume(spare);
+    bool TakeBlock()
     {
-        if(Stage!=Phase.Bench || !repair.replaced || repair.screws!=15 || !Bag.AddItem(block))return false;
-        Stage=Phase.Repaired;
-        benchUnit.SetActive(false);
-        Close();
+        if(!Bag.AddItem(block)) return false;
+        int slot=System.Array.FindIndex(Bag.slots,s=>s.item==block);
+        if(Bag.SelectedSlot!=slot) Bag.SelectSlot(slot);
         return true;
     }
+
     public void SetFlow(bool closed)
     {
         valve.localRotation=Quaternion.Euler(0,0,closed?135:0);
@@ -389,6 +431,7 @@ public sealed class ServerRoom : MonoBehaviour
     void LateUpdate()
     {
         if(Inspecting) focus.Tick();
+        if(Inspecting && View==Bench) workbench.Tick();
         display?.Tick();
     }
 
@@ -400,6 +443,6 @@ public sealed class ServerRoom : MonoBehaviour
         {
             Destroy(data.icon.texture);Destroy(data.icon);Destroy(data);
         }
-        foreach(var mat in new[]{steel,orange,green,graphite})if(mat)Destroy(mat);
+        foreach(var mat in new[]{steel,orange,green})if(mat)Destroy(mat);
     }
 }
