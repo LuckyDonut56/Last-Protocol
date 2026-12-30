@@ -55,7 +55,7 @@ public sealed class ServerRoom : MonoBehaviour
     MeterPanel[] modules;
     ThermalSurface pump,otherPump;
     Transform valve;
-    [SerializeField] Mesh lidMesh,screwMesh,powerMesh,driverMesh;
+    [SerializeField] Mesh lidMesh,screwMesh,powerMesh,driverMesh,wrenchMesh;
     PowerBench workbench;
     readonly GameObject[] indicators=new GameObject[6];
     GameObject coreLight;
@@ -66,7 +66,7 @@ public sealed class ServerRoom : MonoBehaviour
     AudioClip relay;
     bool handVisible;
     float previousScale;
-    Material steel,orange,green;
+    Material green;
 
     void Awake() => Current=this;
 
@@ -87,8 +87,6 @@ public sealed class ServerRoom : MonoBehaviour
         speaker.spatialBlend=1;
         speaker.minDistance=3;
         relay=Resources.Load<AudioClip>("Deck/Relay");
-        steel=Finish(new Color(.77f,.84f,.86f));
-        orange=Finish(new Color(1,.62f,.14f));
         green=Finish(new Color(.19f,1,.7f));
         wrench=Part("Гаечный ключ",Wrench);
         spare=Part("Силовой модуль PM-24",Spare);
@@ -118,7 +116,6 @@ public sealed class ServerRoom : MonoBehaviour
             System.Array.Find(modules,m=>m.Module==5),lidMesh,screwMesh,powerMesh,driverMesh);
         imager=FindAnyObjectByType<ThermalImager>();
         wrenchPoint=MakeWrench(bench);
-        block.heldPrefab=workbench.HeldTemplate(Bag.handPoint);
         sparePoint=MakeSpare(spareMount);
         for(int i=0;i<6;i++)
         {
@@ -222,11 +219,23 @@ public sealed class ServerRoom : MonoBehaviour
         t.SetParent(bench,false);
         t.localPosition=new Vector3(-.631f,.994f,-.06f);
         t.localRotation=Quaternion.Euler(0,-13,0);
-        Detail(t,Vector3.zero,new Vector3(.051f,.026f,.37f),steel);
-        Detail(t,new Vector3(0,0,-.054f),new Vector3(.057f,.031f,.218f),orange);
-        Detail(t,new Vector3(0,0,.175f),new Vector3(.125f,.033f,.042f),steel);
-        foreach(int side in new[]{-1,1})
-            Detail(t,new Vector3(.054f*side,0,.207f),new Vector3(.029f,.033f,.081f),steel);
+        t.gameObject.AddComponent<MeshFilter>().sharedMesh=wrenchMesh;
+        t.gameObject.AddComponent<MeshRenderer>().sharedMaterial=bench.GetComponent<MeshRenderer>().sharedMaterial;
+
+        // InventoryManager instantiates the active template under the hand point.
+        var holder=new GameObject("Held tool templates");
+        holder.SetActive(false);
+        holder.transform.SetParent(transform,false);
+        var root=new GameObject("Wrench in hand").transform;
+        root.SetParent(holder.transform,false);
+        var held=Instantiate(t,root,false);
+        var hand=Bag.handPoint;
+        var eye=player.GetComponentInChildren<Camera>().transform;
+        held.localPosition=hand.InverseTransformPoint(eye.TransformPoint(.173f,-.086f,.452f));
+        held.localRotation=Quaternion.Inverse(hand.rotation)*eye.rotation*
+            Quaternion.LookRotation(new Vector3(-.41f,.84f,.35f),Vector3.back);
+        held.localScale=Vector3.one*.535f;
+        wrench.heldPrefab=root.gameObject;
         Box(t,Vector3.zero,new Vector3(.165f,.064f,.51f));
         return Point(t,Wrench);
     }
@@ -309,7 +318,7 @@ public sealed class ServerRoom : MonoBehaviour
                 var face=p.GetComponent<MeterPanel>();
                 if(Stage==Phase.Electrical)
                 {
-                    if(!TakeBlock()) return;
+                    if(!Bag.AddItem(block)) return;
                     Stage=Phase.Removed;
                     face.Removed=true;
                     face.GetComponent<MeshRenderer>().enabled=false;
@@ -326,7 +335,7 @@ public sealed class ServerRoom : MonoBehaviour
                 }
                 break;
             case Bench when repair.Assembled:
-                if(!TakeBlock()) return;
+                if(!Bag.AddItem(block)) return;
                 workbench.Remove();
                 Stage=Phase.Repaired;
                 break;
@@ -392,14 +401,6 @@ public sealed class ServerRoom : MonoBehaviour
     }
 
     public bool Replace()=>Stage==Phase.Bench && repair.CanInstall && Bag.Consume(spare);
-    bool TakeBlock()
-    {
-        if(!Bag.AddItem(block)) return false;
-        int slot=System.Array.FindIndex(Bag.slots,s=>s.item==block);
-        if(Bag.SelectedSlot!=slot) Bag.SelectSlot(slot);
-        return true;
-    }
-
     public void SetFlow(bool closed)
     {
         valve.localRotation=Quaternion.Euler(0,0,closed?135:0);
@@ -443,6 +444,6 @@ public sealed class ServerRoom : MonoBehaviour
         {
             Destroy(data.icon.texture);Destroy(data.icon);Destroy(data);
         }
-        foreach(var mat in new[]{steel,orange,green})if(mat)Destroy(mat);
+        if(green) Destroy(green);
     }
 }

@@ -1057,6 +1057,7 @@ MonoBehaviour:
   lidMesh: {fileID: 4300000, guid: cf690e6fe59f435b9a295a1d47d72934, type: 2}
   screwMesh: {fileID: 4300000, guid: 12027f3b603e48e1ba447f0c9347ab1f, type: 2}
   powerMesh: {fileID: 4300000, guid: 694283ac916e4c04a09048ffe7fef520, type: 2}
+  wrenchMesh: {fileID: 4300000, guid: 91b81ffd673d45c084898fadfc79c331, type: 2}
   driverMesh: {fileID: 4300000, guid: 1391445dfd214e789846a684ac7bee72, type: 2}
 --- !u!4 &9074361331172286151
 Transform:
@@ -1119,7 +1120,7 @@ Transform:
   m_GameObject: {fileID: 1755952032963737969}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.695, z: -0.82}
+  m_LocalPosition: {x: 0, y: 0.695, z: -0.915}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2869,7 +2870,7 @@ Transform:
   m_GameObject: {fileID: 5919880371978701757}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.695, z: -0.82}
+  m_LocalPosition: {x: 0, y: 0.695, z: -0.915}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

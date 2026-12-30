@@ -18,7 +18,6 @@ public sealed class PowerBench
     readonly Vector3 boardRest=new(-.69f,-.503f,-.425f);
     readonly float[] ports={.285f,.659f,1.105f};
     readonly string[] names={"FL-01","PM-24","VR-01"};
-    readonly string[] results={"FL-01   0.3 Ом","PM-24   OL • обрыв","VR-01   0.3 Ом"};
     public RectTransform View { get; }
     Multimeter meter;
     int node=-1,connected;
@@ -73,13 +72,10 @@ public sealed class PowerBench
         var scaler=hud.GetComponent<CanvasScaler>();
         scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution=new Vector2(1600,900);
-        var strip=DeckUI.Panel(hud.transform,"Action",0,0,1060,55,new Color32(9,24,28,234));
-        strip.anchorMin=strip.anchorMax=new Vector2(.5f,0);
-        strip.anchoredPosition=Vector2.up*49;
-        hint=DeckUI.Label(strip,"",0,0,1000,48,25,DeckUI.Paper);
-        hint.enableAutoSizing=true;
-        hint.fontSizeMin=17;
-        hint.fontSizeMax=25;
+        hint=DeckUI.Label(hud.transform,"",0,0,500,166,23,UITheme.Main.mint,TextAlignmentOptions.BottomRight);
+        var rect=hint.rectTransform;
+        rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.right;
+        rect.anchoredPosition=new Vector2(-32,32);
         hud.SetActive(false);
     }
 
@@ -95,24 +91,6 @@ public sealed class PowerBench
     }
 
     public void MarkSpare(Transform mount)=>Mark(mount,1);
-
-    // InventoryManager instantiates the active child of this hidden holder.
-    // The handheld model shares the meshes but has no bench colliders or controls.
-    public GameObject HeldTemplate(Transform hand)
-    {
-        var holder=new GameObject("Carried equipment");
-        holder.SetActive(false);
-        holder.transform.SetParent(room.transform,false);
-        var root=new GameObject("Power supply 5").transform;
-        root.SetParent(holder.transform,false);
-        var body=Part("Case",unit.GetComponent<MeshFilter>().sharedMesh,root);
-        body.localScale=Vector3.one*.155f;
-        body.localPosition=hand.InverseTransformPoint(eye.transform.TransformPoint(.153f,-.132f,.39f));
-        body.localRotation=Quaternion.Inverse(hand.rotation)*eye.transform.rotation*Quaternion.Euler(-7,-23,0);
-        Object.Instantiate(unit.Find("Face 5"),body,false);
-        Object.Instantiate(cover,body,false);
-        return root.gameObject;
-    }
 
     void Mark(Transform parent,int i)
     {
@@ -235,7 +213,7 @@ public sealed class PowerBench
         if(meter && state.Open && !state.Replaced && !state.Empty)
             meter.BenchReading(unit,connected,node<0?0:ports[node],node==1);
         else if(meter) meter.LeaveBench();
-        hint.text=(Time.unscaledTime<until?notice:action)+"      •      Esc — выйти";
+        hint.text=(Time.unscaledTime<until?notice:action)+"\nEsc — выйти";
     }
 
     string Outside(Ray ray,bool click)
@@ -246,7 +224,7 @@ public sealed class PowerBench
             if(click && onLid) {state.LiftCover();Move(cover,lidRest);}
             return "ЛКМ — снять крышку";
         }
-        if(!room.HasDriver) return "Нужна отвёртка из криоотсека";
+        if(!room.HasDriver) return "Нужна отвёртка";
         for(int i=0;i<4;i++)
         {
             bool loose=(state.Loose & (1<<i))!=0;
@@ -273,11 +251,11 @@ public sealed class PowerBench
                 state.CloseCover();
                 Move(cover,Vector3.zero);
             }
-            return "ЛКМ по крышке справа — установить";
+            return "ЛКМ — установить крышку";
         }
         if(state.Empty)
         {
-            if(!room.HasSpare) return "Запасной модуль в шкафу инженера на палубе 02";
+            if(!room.HasSpare) return "Нужен запасной модуль";
             if(click && Over(At(ray,.192f),0,.81f,.5f,.44f) && room.Replace())
             {
                 state.Install();
@@ -285,9 +263,9 @@ public sealed class PowerBench
                 board.localPosition=new Vector3(-.67f,.06f,0);
                 Move(board,Vector3.zero);
             }
-            return "ЛКМ по гнезду — установить запасной PM-24";
+            return "ЛКМ — установить модуль";
         }
-        if(!meter) return "Нужен мультиметр со стола инженера на палубе 02";
+        if(!meter) return "Нужен мультиметр";
         var contact=At(ray,.266f);
         for(int i=0;i<3;i++)
         {
@@ -301,14 +279,15 @@ public sealed class PowerBench
                     connected=2;
                     state.TestNode(i);
                     room.Click();
-                    Notify(results[i]);
                 }
-                else Notify("Сначала подключите чёрный щуп к этой плате");
+                else Notify("Сначала подключите чёрный щуп");
             }
-            if(node==i && connected==2) return results[i]+"   ПКМ — снять щупы";
-            return names[i]+(black?"   ЛКМ — чёрный щуп":"   ЛКМ — красный щуп");
+            if(node==i && connected==2) return "ПКМ — снять щупы";
+            if(black) return "ЛКМ — чёрный щуп";
+            if(node==i && connected==1) return "ЛКМ — красный щуп\nПКМ — снять щупы";
         }
-        if(connected!=0) return (connected==1?"Подключите красный щуп":results[node])+"   ПКМ — снять щупы";
+        if(connected==2) return "ПКМ — снять щупы";
+        if(connected==1) return "ЛКМ — красный щуп\nПКМ — снять щупы";
         if(state.Tested==7)
         {
             if(click && Over(At(ray,.29f),0,.81f,.5f,.434f))
@@ -319,11 +298,8 @@ public sealed class PowerBench
                 oldBoard.localPosition=Vector3.zero;
                 Move(oldBoard,boardRest);
             }
-            return "Обрыв в PM-24   ЛКМ по средней плате — извлечь";
+            return "ЛКМ — извлечь";
         }
-        for(int i=0;i<3;i++)
-            if((state.Tested & (1<<i))!=0 && Over(At(ray,.275f),0,ports[i]+.13f,.49f,.33f))
-                return results[i]+"   Проверьте остальные платы";
-        return "Проверьте три платы   ЛКМ по гнёздам — сначала чёрный, затем красный щуп";
+        return "ЛКМ — чёрный щуп";
     }
 }

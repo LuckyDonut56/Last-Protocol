@@ -20,7 +20,7 @@ public sealed class ServerDisplay
         room=owner; state=room.repair;
         var tilt=Quaternion.Euler(8,0,0);
         terminal=Surface(monitor,tilt*new Vector3(0,0,-.146f),tilt,1.18f);
-        pump=Surface(motor,new Vector3(0,1.1f,-.94f),Quaternion.identity,1.29f);
+        pump=Surface(motor,new Vector3(0,1.1f,-.99f),Quaternion.identity,1.29f);
         core=Surface(hub,new Vector3(0,1.966f,-.89f),Quaternion.identity,.99f);
         core.sizeDelta=new Vector2(1200,354);
         Refresh();
