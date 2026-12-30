@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +13,15 @@ public sealed class ServerRoom : MonoBehaviour
     public bool HasPower => reactor && reactor.Power==100;
     public bool MainOff {get;private set;}
     public bool Isolated {get;private set;}
+    public int PoweredLines
+    {
+        get
+        {
+            int count=0;
+            foreach(var module in modules) if(module.Voltage(1)>0) count++;
+            return count;
+        }
+    }
     public bool BothOn => !MainOff && !Isolated;
     public bool Scanned {get;private set;}
     public bool Measured => measurements==3;
@@ -96,6 +105,7 @@ public sealed class ServerRoom : MonoBehaviour
         {
             var handle=transform.Find($"PDB-0{i+1}/Isolator {i}");
             Point(handle,Breaker,i+1);
+            ServerDisplay.CabinetLabel(handle.parent,i+1);
             Box(handle,new Vector3(0,-.1f,-.08f),new Vector3(.42f,.52f,.26f));
         }
         workbench=new PowerBench(this,player.GetComponentInChildren<Camera>(),bench.Find("Spare module"),
@@ -291,7 +301,7 @@ public sealed class ServerRoom : MonoBehaviour
         Breaker => Stage<=Phase.Installed && (p.index==1 || Stage<=Phase.Electrical || Stage==Phase.Installed),
         Pump => Stage==Phase.Cooling,
         Bench => Stage==Phase.Removed || Stage==Phase.Bench,
-        Core => Stage==Phase.Ready,
+        Core => Stage is Phase.Ready or Phase.Online,
         _=>true
     };
 
@@ -300,7 +310,7 @@ public sealed class ServerRoom : MonoBehaviour
         Wrench or Spare => "Взять",
         Module => Stage==Phase.Repaired?"Установить":"Извлечь",
         Breaker => (p.index==1?MainOff:Isolated)?"Включить":"Отключить",
-        Core => "Запустить",
+        Core => Stage==Phase.Online?"Журнал событий":"Запустить",
         Bench when Stage==Phase.Removed => "Положить блок",
         Bench when repair.Assembled => "Взять",
         Pump or Bench => "Осмотреть",
@@ -375,7 +385,7 @@ public sealed class ServerRoom : MonoBehaviour
                     workbench.Place();
                 }
                 Open(p.kind);break;
-            case Core: StartCoroutine(Boot());break;
+            case Core when Stage==Phase.Ready: StartCoroutine(Boot());break;
             default: Open(p.kind);break;
         }
         Click();
@@ -386,7 +396,7 @@ public sealed class ServerRoom : MonoBehaviour
     void Open(ServerPoint.Kind kind)
     {
         View=kind;
-        focus=new DeviceScreen(kind==Bench?workbench.View:kind==Pump?service.View:display.Screen);
+        focus=new DeviceScreen(kind==Bench?workbench.View:kind==Pump?service.View:kind==Core?display.CoreScreen:display.Screen);
         focus.Focus(player);
         previousScale=Time.timeScale;
         Time.timeScale=0;
