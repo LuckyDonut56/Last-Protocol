@@ -191,7 +191,8 @@ public sealed class FlightDisplay
         }
         feedback.color=preview!=Vector2.zero && danger ? red:green;
         feedback.text=preview!=Vector2.zero ? (danger ? "Прогноз манёвра — столкновение":"Прогноз манёвра — безопасно") :
-            note!="" ? note : belt.ReadyIn>0 ? $"Двигатели будут готовы через {belt.ReadyIn:0.0} с" : "F1 — команды     Backspace — назад     Esc — выход";
+            note!="" ? note : belt.CourseSafe && !belt.Done ? "Угроз нет. Esc — выйти из терминала" :
+            belt.ReadyIn>0 ? $"Двигатели будут готовы через {belt.ReadyIn:0.0} с" : "F1 — команды     Backspace — назад     Esc — выход";
         Gauge(0,belt.Hull,100,249);
         Gauge(1,belt.Fuel,200,507);
         Gauge(2,belt.Energy,100,765);

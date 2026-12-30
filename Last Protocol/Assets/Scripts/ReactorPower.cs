@@ -129,20 +129,24 @@ public sealed class ReactorPower : MonoBehaviour
         {
             float dim=1-Mathf.SmoothStep(0,1,t/1.65f);
             float start=Mathf.SmoothStep(0,1,(t-2.4f)/2.6f);
-            blackout.weight = 1f - dim - start;
             float ramp=Mathf.Clamp01((t-2.4f)/6.6f);
             float normal = Mathf.SmoothStep(0f, 1f, (t - 5.5f) / 2.5f);
-            Shader.SetGlobalVector(HabitationLighting, new Vector4(1f - normal, 0f, dim, 0f));
+            // Leave only the core glow visible before room lighting takes over.
+            // Share the fade between post-processing and the bay shader to avoid dimming it twice.
+            float reveal = Mathf.Lerp(.08f * start, 1f, Mathf.Sqrt(normal));
+            blackout.weight = Mathf.Clamp01(1f - dim - reveal);
+            float roomLight = reveal > 0f ? normal / reveal : 0f;
+            Shader.SetGlobalVector(HabitationLighting, new Vector4(1f - roomLight, 0f, dim, 0f));
             SetCore(t<2?amber:coolant,.21f*dim+start);
             if (cryo) cryo.intensity=8*Mathf.Clamp01(t-6);
             hum.pitch=.6f+.56f*start;
             hum.volume=.18f*dim+.62f*start;
-            RenderSettings.reflectionIntensity=reflection*dim+.95f*start;
-            RenderSettings.ambientLight=Color.Lerp(ambient*.12f,ambient,dim)+new Color(.63f,.63f,.63f)*start;
+            RenderSettings.reflectionIntensity=reflection*dim+.95f*roomLight;
+            RenderSettings.ambientLight=Color.Lerp(ambient*.12f,ambient,dim)+new Color(.63f,.63f,.63f)*roomLight;
             for(int i=0;i<ceiling.Length;i++)
             {
                 ceiling[i].color=t<2f?emergency:white;
-                ceiling[i].intensity=3.6f*dim+5.8f*Mathf.Clamp01((t-4.5f-i*.34f)*3);
+                ceiling[i].intensity=3.6f*dim+5.8f*roomLight;
             }
             for(int i=0;i<lights.Length;i++)
                 lights[i].intensity=4.3f*Mathf.Clamp01((t-5.5f-i*.18f)*2);

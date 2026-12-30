@@ -25,6 +25,17 @@ public sealed class FlightBelt
     public int Energy { get; set; } = 30;
     public bool HasManeuver => moveStart >= 0;
     public bool ManeuverCompleted => HasManeuver && elapsed >= moveStart + Duration;
+    public bool CourseSafe
+    {
+        get
+        {
+            if (!ManeuverCompleted) return false;
+            var ship = Ship;
+            foreach (var contact in contacts)
+                if (contact.seconds > elapsed && contact.Threat(ship)) return false;
+            return true;
+        }
+    }
     public const int MaxDistance = 15;
     public float ReadyIn => Mathf.Max(0, moveStart + Duration + 4 - elapsed);
     public Vector2 Ship => At(elapsed);

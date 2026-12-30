@@ -173,7 +173,7 @@ public sealed class FlightTerminal : MonoBehaviour,IInteractable
         belt.Tick(Time.deltaTime);
         if (reactor)
         {
-            if (!reactor.MissionStarted && belt.Done && belt.ManeuverCompleted)
+            if (!reactor.MissionStarted && belt.CourseSafe)
                 reactor.BeginMission();
             if (belt.Energy != reactor.Power)
             {
